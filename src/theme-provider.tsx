@@ -1,15 +1,62 @@
 "use client";
 
 import { LinkProvider } from "@astryxdesign/core/Link";
+import { Selector } from "@astryxdesign/core/Selector";
 import { Theme } from "@astryxdesign/core/theme";
 import NextLink from "next/link";
-import type { ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { defaultThemeSlug, themes } from "./astryx-themes";
+import { themeMode, themeModes, themeStorageKey, type ThemeMode } from "./themes/docs/preference";
+
+const ModeContext = createContext<{ mode: ThemeMode; change: (mode: ThemeMode) => void } | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [mode, setMode] = useState<ThemeMode>("light");
+
+  useEffect(() => {
+    setMode(themeMode(document.documentElement.dataset.docsMode));
+    function sync(event: StorageEvent) {
+      if (event.key === themeStorageKey || event.key === null) {
+        const next = themeMode(event.newValue);
+        document.documentElement.dataset.docsMode = next;
+        setMode(next);
+      }
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
+  function change(next: ThemeMode) {
+    document.documentElement.dataset.docsMode = next;
+    setMode(next);
+    try {
+      localStorage.setItem(themeStorageKey, next);
+    } catch {
+      // Browsers with storage disabled still apply the choice to this page.
+    }
+  }
+
   return (
-    <Theme theme={themes[defaultThemeSlug]}>
-      <LinkProvider component={NextLink}>{children}</LinkProvider>
-    </Theme>
+    <ModeContext.Provider value={{ mode, change }}>
+      <Theme mode={mode === "dark" ? "dark" : "light"} theme={themes[defaultThemeSlug]}>
+        <LinkProvider component={NextLink}>{children}</LinkProvider>
+      </Theme>
+    </ModeContext.Provider>
+  );
+}
+
+export function ThemeSwitcher() {
+  const state = useContext(ModeContext);
+  if (!state) throw new Error("ThemeSwitcher requires ThemeProvider");
+  return (
+    <Selector
+      label="Color theme"
+      isLabelHidden
+      size="sm"
+      variant="ghost"
+      value={state.mode}
+      options={themeModes.map(value => ({ value, label: value[0].toUpperCase() + value.slice(1) }))}
+      onChange={value => state.change(themeMode(value))}
+    />
   );
 }
