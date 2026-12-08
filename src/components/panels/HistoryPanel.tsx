@@ -17,7 +17,7 @@ import { errorMessage, usePanelData } from "./usePanelData";
 
 type Props = { docId: string; role: Role; editor: Editor | null };
 
-export async function waitForStoredContent(docPath: string, editor: Editor) {
+async function waitForStoredContent(docPath: string, editor: Editor) {
   const parser = SchemaParser.fromSchema(editor.schema);
   const parse = (html: string) => parser.parse(new DOMParser().parseFromString(html, "text/html").body);
   const expected = parse(sanitizeHtml(editor.getHTML()));

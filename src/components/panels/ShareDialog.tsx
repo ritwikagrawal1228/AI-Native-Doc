@@ -41,14 +41,14 @@ function ShareAccess({ docId, role }: Pick<Props, "docId" | "role">) {
   const matches = search.data?.users.filter((user) => user.id !== doc.data?.doc.ownerId && !shares.data?.shares.some((share) => share.userId === user.id));
   const loadError = doc.error || shares.error;
 
-  async function update(user: Pick<User, "email">, nextRole: ShareRole | null, userId?: string) {
+  async function update(user: Share | User, nextRole: ShareRole | null) {
     setBusy(true);
     setError("");
     try {
       if (nextRole) {
         await api(`${base}/shares`, { method: "PUT", json: { email: user.email, role: nextRole } });
-      } else {
-        await api(`${base}/shares/${encodeURIComponent(userId!)}`, { method: "DELETE" });
+      } else if ("userId" in user) {
+        await api(`${base}/shares/${encodeURIComponent(user.userId)}`, { method: "DELETE" });
       }
       shares.refresh();
       if (person?.email === user.email) {
@@ -97,7 +97,7 @@ function ShareAccess({ docId, role }: Pick<Props, "docId" | "role">) {
                   <Selector label={`Access for ${share.name}`} isLabelHidden options={roleOptions} value={share.role}
                     isDisabled={busy} onChange={(value) => { if (value) void update(share, value as ShareRole); }} />
                   <Button label={`Remove ${share.name}`} variant="ghost" size="sm" isDisabled={busy}
-                    onClick={() => update(share, null, share.userId)}>Remove</Button>
+                    onClick={() => update(share, null)}>Remove</Button>
                 </HStack>}
               </VStack>} endContent={!owner && <Text>{roleLabels[share.role]}</Text>} />
             ))}
