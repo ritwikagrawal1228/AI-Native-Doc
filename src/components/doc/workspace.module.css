@@ -22,13 +22,15 @@
 }
 
 .panelHeading {
+  min-height: 3.375rem;
   padding: var(--spacing-2) var(--spacing-4);
   border-block-end: var(--border-width) solid var(--color-border);
   background: var(--color-background-card);
 }
-.panelHeading h2 { font-size: var(--text-heading-6-size); }
+.panelHeading h2 { font-size: 1.0625rem; }
 .toolbarHost { width: 100%; }
-.toolbarHost :global(.astryx-toolbar) { flex: 1; }
+.toolbarHost > :first-child > :has([role="toolbar"]) { flex: 1; min-width: 0; }
+.toolbarHost [role="toolbar"] { width: 100%; }
 .liveEditor { min-height: 100%; display: flex; flex-direction: column; }
 .liveEditor:has(+ .previewHost:not(:empty)), .previewHost:empty { display: none; }
 .previewHost { min-height: 100%; padding: var(--spacing-5) var(--spacing-4); background: var(--color-background-muted); }

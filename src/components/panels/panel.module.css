@@ -8,6 +8,7 @@
   display: grid; gap: var(--spacing-2); padding-bottom: var(--spacing-4);
   border-bottom: var(--border-width) solid var(--color-border);
 }
+.composer textarea { min-height: 5.5rem; }
 .composer label { font-weight: var(--font-weight-semibold); }
 .selection { border-inline-start: .18rem solid var(--color-border); padding-inline-start: var(--spacing-2); }
 .formRow { display: flex; gap: var(--spacing-2); align-items: center; }
@@ -36,6 +37,6 @@
 .versionInfo { flex: 1 1 13rem; }
 .legend { font-size: .82rem; }
 .comparison ins, .comparison del, .added, .removed { border-radius: var(--radius-inner); padding-inline: .12em; }
-.comparison ins, .added { background: color-mix(in srgb, var(--color-success) 22%, var(--color-background-card)); text-decoration: underline; }
-.comparison del, .removed { background: color-mix(in srgb, var(--color-error) 20%, var(--color-background-card)); }
+.comparison ins, .added { background: color-mix(in srgb, var(--color-success) 22%, var(--color-background-card)); text-decoration: none; }
+.comparison del, .removed { text-decoration: line-through; background: color-mix(in srgb, var(--color-error) 20%, var(--color-background-card)); }
 .diff { min-height: 37.5rem; font-size: 1rem; line-height: 1.65; padding: clamp(var(--spacing-4), 5vw, 4.75rem); border: var(--border-width) solid var(--color-border); background: var(--color-background-card); box-shadow: var(--shadow-low); }
