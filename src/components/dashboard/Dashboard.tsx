@@ -1,29 +1,33 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { FileInput } from "@astryxdesign/core/FileInput";
+import { Plus, Search, Upload } from "lucide-react";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { AppHeader } from "@/components/AppHeader";
+import { DocumentRows } from "./DocumentRows";
+import styles from "./dashboard.module.css";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
-import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { api } from "@/lib/client";
-import { IMPORT_EXTENSIONS, MAX_UPLOAD_BYTES, type DocSummary } from "@/lib/types";
+import { IMPORT_EXTENSIONS, MAX_UPLOAD_BYTES, type DocSummary, type Share, type User } from "@/lib/types";
 
 type Documents = { owned: DocSummary[]; shared: DocSummary[] };
-const sections = { owned: "Owned by me", shared: "Shared with me" } as const;
-const access = { owner: "Owner", editor: "Can edit", commenter: "Can comment", viewer: "View only" };
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Something went wrong. Please try again.";
 }
 
-export function Dashboard() {
+export function Dashboard({ user }: { user: User }) {
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [now, setNow] = useState(0);
+  const [counts, setCounts] = useState<Record<string, number | null>>({});
   const router = useRouter();
   const [navigating, startNavigation] = useTransition();
   const [documents, setDocuments] = useState<Documents | null>(null);
@@ -37,15 +41,38 @@ export function Dashboard() {
   useEffect(() => {
     const controller = new AbortController();
     api<Documents>("/api/docs", { signal: controller.signal })
-      .then(setDocuments)
+      .then(async (result) => {
+        if (controller.signal.aborted) return;
+        setNow(Date.now());
+        setDocuments(result);
+        await Promise.all(result.owned.map(async ({ id }) => {
+          let count: number | null = null;
+          try {
+            const { shares } = await api<{ shares: Share[] }>(`/api/docs/${encodeURIComponent(id)}/shares`, { signal: controller.signal });
+            count = shares.length;
+          } catch {
+            // Sharing details can become inaccessible between the list and detail requests.
+          }
+          if (!controller.signal.aborted) setCounts((previous) => ({ ...previous, [id]: count }));
+        }));
+      })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) setLoadError(errorMessage(error));
       });
-    return () => controller.abort();
+    const timer = window.setInterval(() => setNow(Date.now()), 60000);
+    return () => { controller.abort(); window.clearInterval(timer); };
   }, [attempt]);
 
   async function openNewDocument(file?: File) {
     setActionError("");
+    if (file && !IMPORT_EXTENSIONS.some((extension) => file.name.toLowerCase().endsWith(extension))) {
+      setActionError(`“${file.name}” is not an accepted file type.`);
+      return;
+    }
+    if (file && file.size > MAX_UPLOAD_BYTES) {
+      setActionError("File exceeds the 2 MB limit.");
+      return;
+    }
     setBusy(file ? "upload" : "create");
     try {
       const body = new FormData();
@@ -81,66 +108,54 @@ export function Dashboard() {
   }
 
   return (
-    <Layout height="auto" contentWidth={960}>
-      <LayoutContent label="Documents" role="main" padding={6}>
-        <VStack gap={8}>
-          <VStack gap={4}>
-            <Heading level={1}>Documents</Heading>
-            <HStack gap={3} wrap="wrap" vAlign="center">
-              <Button label="New document" variant="primary" isDisabled={disabled}
-                isLoading={busy === "create"} onClick={() => openNewDocument()} />
-              <FileInput label="Upload" isLabelHidden placeholder="Upload" value={null}
-                accept={IMPORT_EXTENSIONS.join(",")} maxSize={MAX_UPLOAD_BYTES}
-                isDisabled={disabled} isLoading={busy === "upload"}
-                aria-describedby="upload-formats"
-                onChange={(file) => { if (file instanceof File) void openNewDocument(file); }} />
-              <Text id="upload-formats" type="supporting" color="secondary">
-                {IMPORT_EXTENSIONS.join(", ")} · 2 MB maximum
-              </Text>
-            </HStack>
-            {actionError && <Banner status="error" title={actionError} />}
-          </VStack>
-
-          {loadError ? (
-            <Banner status="error" title={loadError} endContent={
-              <Button label="Try again" onClick={() => {
-                setLoadError("");
-                setAttempt((previous) => previous + 1);
-              }} />
-            } />
-          ) : !documents ? (
-            <VStack role="status"><Text>Loading documents…</Text></VStack>
-          ) : (["owned", "shared"] as const).map((group) => (
-            <VStack as="section" key={group} gap={2}>
-              <Heading level={2}>{sections[group]}</Heading>
-              {documents[group].length === 0 ? (
-                <Text color="secondary">{group === "owned"
-                  ? "You haven’t created any documents yet."
-                  : "No documents have been shared with you yet."}</Text>
-              ) : (
-                <List hasDividers edge="flush" aria-label={sections[group]}>
-                  {documents[group].map((doc) => (
-                    <ListItem key={doc.id} label={doc.title} href={`/docs/${encodeURIComponent(doc.id)}`}
-                      description={<Text type="supporting" color="secondary" wordBreak="break-word">
-                        {group === "shared" && `Owned by ${doc.ownerName} · ${access[doc.role]} · `}
-                        Edited {new Date(doc.updatedAt).toLocaleString()}
-                      </Text>}
-                      endContent={group === "owned" ? (
-                        <Button label="Delete" aria-label={`Delete ${doc.title}`} size="sm" variant="ghost"
-                          isDisabled={disabled} onClick={() => setToDelete(doc)} />
-                      ) : undefined} />
-                  ))}
-                </List>
-              )}
-            </VStack>
-          ))}
-
-          <AlertDialog isOpen={toDelete !== null} title="Delete document?"
-            description={`“${toDelete?.title ?? ""}” will be permanently deleted for everyone who has access.`}
-            actionLabel="Delete document" isActionLoading={busy === "delete"} onAction={deleteDocument}
-            onOpenChange={(open) => { if (!open && busy !== "delete") setToDelete(null); }} />
+    <VStack className={styles.shell}>
+      <AppHeader user={user} search={
+        <VStack className={styles.search}>
+          <TextInput type="search" label="Search documents" isLabelHidden placeholder="Search documents"
+            value={query} onChange={setQuery} startIcon={<Search size={16} />} controlClassName={styles.searchField} />
         </VStack>
-      </LayoutContent>
-    </Layout>
+      } />
+      <VStack as="main" className={styles.content} gap={6}>
+        <VStack gap={3}>
+          <HStack hAlign="between" vAlign="center" wrap="wrap" gap={3}>
+            <Heading level={1} className={styles.pageTitle}>Documents</Heading>
+            <HStack gap={2} wrap="wrap" vAlign="center">
+              <Button label="New document" variant="primary" icon={<Plus size={16} />}
+                isDisabled={disabled} isLoading={busy === "create"} onClick={() => openNewDocument()} />
+              <Button label="Upload file" icon={<Upload size={16} />} aria-describedby="upload-formats"
+                isDisabled={disabled} isLoading={busy === "upload"} onClick={() => fileInput.current?.click()} />
+              <input ref={fileInput} type="file" hidden accept={IMPORT_EXTENSIONS.join(",")} onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) void openNewDocument(file);
+              }} />
+            </HStack>
+          </HStack>
+          <Text id="upload-formats" type="supporting" color="secondary">
+            Upload supports .txt, .md and .docx files up to 2 MB. Markdown headings, lists, bold and italic are converted.
+          </Text>
+          {actionError && <Banner status="error" title={actionError} />}
+        </VStack>
+
+        {loadError ? (
+          <Banner status="error" title={loadError} endContent={
+            <Button label="Try again" onClick={() => {
+              setLoadError("");
+              setAttempt((previous) => previous + 1);
+            }} />
+          } />
+        ) : !documents ? (
+          <VStack role="status"><Text>Loading documents…</Text></VStack>
+        ) : (["owned", "shared"] as const).map((group) => (
+          <DocumentRows key={group} group={group} documents={documents[group]} query={query}
+            counts={counts} now={now} disabled={disabled} onDelete={setToDelete} />
+        ))}
+
+        <AlertDialog isOpen={toDelete !== null} title="Delete document?"
+          description={`“${toDelete?.title ?? ""}” will be permanently deleted for everyone who has access.`}
+          actionLabel="Delete document" isActionLoading={busy === "delete"} onAction={deleteDocument}
+          onOpenChange={(open) => { if (!open && busy !== "delete") setToDelete(null); }} />
+      </VStack>
+    </VStack>
   );
 }
