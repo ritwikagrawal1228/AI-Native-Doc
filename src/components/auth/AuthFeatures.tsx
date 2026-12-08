@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Avatar } from "@astryxdesign/core/Avatar";
+import { Link } from "@astryxdesign/core/Link";
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
@@ -8,110 +10,76 @@ import { Text } from "@astryxdesign/core/Text";
 import { useClipboard } from "@astryxdesign/core/hooks";
 import styles from "./auth.module.css";
 
-const demoEmails = ["alice", "bob", "carol"].map((name) => `${name}+clerk_test@example.com`);
-const slides = [
-  ["Write together.", "See every edit as your teammates type."],
-  ["Discuss the details.", "Attach a conversation to the words that need it."],
-  ["Revisit any draft.", "Compare snapshots and restore an earlier version."],
-  ["Choose who can edit.", "Invite people to edit, comment, or read."],
+const demoAccounts = [
+  { name: "Alice Chen", email: "alice+clerk_test@example.com" },
+  { name: "Bob Ortiz", email: "bob+clerk_test@example.com" },
+  { name: "Carol Diaz", email: "carol+clerk_test@example.com" },
 ];
 
-function CopyValue({ value, password = false }: { value: string; password?: boolean }) {
+function CopyValue({ value, name }: { value: string; name?: string }) {
   const { copy, isCopied } = useClipboard({ announce: "Copied to clipboard" });
   const [failed, setFailed] = useState(false);
-  return <VStack gap={0}>
-    <Button variant="ghost" size="sm" className={styles.copy} label={`Copy ${password ? "demo password" : value}`}
-      onClick={async () => setFailed(!(await copy(value)))}>
-      <HStack as="span" gap={2} vAlign="center" className={styles.copyContent}>
-        {password && <Text type="supporting" color="secondary">Password</Text>}
-        <Text type="code" className={styles.value}>{value}</Text>
-        <Icon icon={isCopied ? "checkDouble" : "copy"} size="sm" />
-      </HStack>
-    </Button>
-    {failed && <Text type="supporting" role="status">Select the value to copy it manually.</Text>}
-  </VStack>;
+  return (
+    <VStack gap={0} className={styles.copyRow}>
+      <Button variant="ghost" className={styles.copy} label={name ? `Copy ${value}` : "Copy demo password"}
+        onClick={async () => setFailed(!(await copy(value)))}>
+        <HStack as="span" gap={2} vAlign="center" className={styles.copyContent}>
+          {name && <Avatar name={name} as="span" size={32} tooltip={false} />}
+          <VStack as="span" hAlign="start" gap={0}>
+            <Text weight="semibold">{name || "Shared password"}</Text>
+            <Text type="supporting" className={styles.value}>{value}</Text>
+          </VStack>
+          <Icon icon={isCopied ? "checkDouble" : "copy"} size="sm" />
+        </HStack>
+      </Button>
+      {failed && <Text type="supporting" role="status">Select the value to copy it manually.</Text>}
+    </VStack>
+  );
 }
 
 export function DemoAccounts() {
-  return <VStack as="section" gap={1} className={styles.demos} aria-label="Demo accounts">
-    <Text weight="semibold" className={styles.demoTitle}>Demo accounts</Text>
-    {demoEmails.map((email) => <CopyValue key={email} value={email} />)}
-    <CopyValue value="DocsDemo2026!" password />
-  </VStack>;
+  return (
+    <VStack as="section" gap={1} className={styles.demos} aria-label="Demo accounts">
+      <Text as="h3" weight="semibold">Demo accounts</Text>
+      {demoAccounts.map(({ name, email }) => <CopyValue key={email} name={name} value={email} />)}
+      <CopyValue value="DocsDemo2026!" />
+    </VStack>
+  );
 }
 
 export function FeatureShowcase() {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [hover, setHover] = useState(false);
-  const [focus, setFocus] = useState(false);
-  const [canAnimate, setCanAnimate] = useState(false);
-  useEffect(() => {
-    const query = matchMedia("(min-width: 50rem) and (prefers-reduced-motion: no-preference)");
-    const sync = () => setCanAnimate(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-  const playing = canAnimate && !paused && !hover && !focus;
-  useEffect(() => {
-    if (!playing) return;
-    const timer = setInterval(() => setIndex((current) => (current + 1) % slides.length), 6000);
-    return () => clearInterval(timer);
-  }, [playing]);
-
-  return <aside className={styles.showcase} aria-label="Document features"
-    data-playing={playing} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-    onFocus={() => setFocus(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocus(false); }}>
-    <VStack key={index} className={styles.scene} aria-hidden="true">
-      <VStack className={styles.paper}>
-        <HStack className={styles.paperBar} gap={2} vAlign="center">
-          <i className={styles.file} /><Text type="supporting">Launch brief</Text>
-          <HStack gap={0} className={styles.people}><b>A</b><b>B</b></HStack>
-        </HStack>
-        <VStack className={styles.paperBody} gap={3}>
-          <Text type="supporting" className={styles.docMeta}>Product team</Text>
-          <Text className={styles.paperTitle} weight="semibold">The launch plan</Text>
-          {index === 0 && <VStack gap={3} className={styles.typing}>
-            <HStack className={styles.typeRow}>
-              <Text className={styles.typeLine}>Start with a shared draft.</Text>
-              <HStack className={styles.caretAlice}><b>Alice</b></HStack>
-            </HStack>
-            <HStack className={styles.typeRow}>
-              <Text className={styles.typeLine}>Give every idea a place.</Text>
-              <HStack className={styles.caretBob}><b>Bob</b></HStack>
-            </HStack>
-          </VStack>}
-          {index === 1 && <VStack gap={3}>
-            <Text>Start with <mark className={styles.highlight}>a shared draft.</mark></Text>
-            <VStack className={styles.annotation} gap={1}><Text weight="semibold">Alice</Text><Text>Should we include the launch date?</Text></VStack>
-          </VStack>}
-          {index === 2 && <VStack gap={2}>
-            <Text type="supporting">Changes since the first draft</Text>
-            <Text className={styles.removed}><del>Launch this week.</del></Text>
-            <Text className={styles.added}><ins>Launch on Friday.</ins></Text>
-          </VStack>}
-          {index === 3 && <VStack gap={0}>
-            {["Alice Chen", "Bob Ortiz", "Carol Diaz"].map((name, i) => <HStack key={name} className={styles.access} hAlign="between" vAlign="center">
-              <Text>{name}</Text><Text type="supporting">{["Owner", "Can edit", "Can comment"][i]}</Text>
-            </HStack>)}
-          </VStack>}
-        </VStack>
+  return (
+    <VStack as="section" className={styles.art} aria-labelledby="auth-heading">
+      <Link href="/" color="primary" className={styles.wordmark}>
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M5 3h12l6 6v16H5z" fill="var(--color-background-cyan)" />
+          <path d="M17 3v6h6" fill="var(--color-border-cyan)" />
+          <path d="M9 14h10M9 18h10M9 22h6" fill="none" stroke="var(--color-text-cyan)" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        Docs
+      </Link>
+      <Text as="h1" id="auth-heading" className={styles.headline}>Write together, on one page.</Text>
+      <Text as="p" className={styles.summary}>Live cursors, comment threads, roles for every person and a full version history with word-level diffs.</Text>
+      <VStack className={styles.picture} vAlign="center">
+        <svg viewBox="0 0 480 340" role="img" aria-label="A document page with two collaborators' cursors and a comment">
+        <rect x="70" y="26" width="300" height="300" rx="4" fill="var(--color-overlay)"/>
+        <rect x="60" y="16" width="300" height="300" rx="4" fill="var(--color-background-card)"/>
+        <rect x="88" y="44" width="170" height="16" rx="3" fill="var(--color-text-primary)"/>
+        <g fill="var(--color-border-emphasized)"><rect x="88" y="78" width="244" height="7" rx="3"/><rect x="88" y="94" width="230" height="7" rx="3"/><rect x="88" y="110" width="120" height="7" rx="3"/></g>
+        <rect x="88" y="136" width="110" height="11" rx="3" fill="var(--color-text-primary)"/>
+        <g fill="var(--color-border-emphasized)"><circle cx="94" cy="166" r="3"/><circle cx="94" cy="184" r="3"/><circle cx="94" cy="202" r="3"/><rect x="104" y="162" width="200" height="7" rx="3"/><rect x="104" y="180" width="170" height="7" rx="3"/><rect x="104" y="198" width="190" height="7" rx="3"/></g>
+        <rect x="150" y="176" width="96" height="15" fill="var(--color-warning)" opacity=".35"/><rect x="150" y="190" width="96" height="2" fill="var(--color-text-orange)"/>
+        <g fill="var(--color-border-emphasized)"><rect x="88" y="228" width="236" height="7" rx="3"/><rect x="88" y="244" width="210" height="7" rx="3"/><rect x="88" y="260" width="150" height="7" rx="3"/></g>
+        <rect x="236" y="88" width="2.5" height="20" fill="var(--color-background-green)"/><rect x="236" y="74" width="34" height="15" rx="2" fill="var(--color-background-green)"/><text x="241" y="85" fontSize="10" fontFamily="var(--font-family-body)" fontWeight="600" fill="var(--color-text-green)">Bob</text>
+        <rect x="200" y="240" width="2.5" height="20" fill="var(--color-background-purple)"/><rect x="200" y="226" width="40" height="15" rx="2" fill="var(--color-background-purple)"/><text x="205" y="237" fontSize="10" fontFamily="var(--font-family-body)" fontWeight="600" fill="var(--color-text-purple)">Carol</text>
+        <rect x="300" y="150" width="160" height="88" rx="8" fill="var(--art-surface)" stroke="var(--color-border-blue)" strokeWidth="1.5"/>
+        <circle cx="320" cy="172" r="10" fill="var(--color-background-orange)"/><text x="314" y="176" fontSize="9" fontFamily="var(--font-family-body)" fontWeight="700" fill="var(--color-text-orange)">AC</text>
+        <rect x="338" y="166" width="70" height="7" rx="3" fill="var(--art-ink)"/>
+        <rect x="314" y="192" width="132" height="6" rx="3" fill="var(--art-muted)"/><rect x="314" y="206" width="104" height="6" rx="3" fill="var(--art-muted)"/>
+        <rect x="314" y="220" width="40" height="8" rx="3" fill="var(--color-border-blue)"/>
+        <path d="M300 184 L246 184" stroke="var(--color-border-blue)" strokeWidth="1.5" strokeDasharray="3 3"/>
+      </svg>
       </VStack>
     </VStack>
-    <VStack className={styles.caption} gap={2}>
-      <Text as="h2" className={styles.headline}>{slides[index][0]}</Text>
-      <Text as="p" className={styles.detail}>{slides[index][1]}</Text>
-    </VStack>
-    <HStack gap={1} vAlign="center" className={styles.navigation}>
-      {slides.map(([title], i) => <Button key={title} variant="ghost" size="sm" className={styles.dot}
-        label={`Show feature: ${title}`} aria-current={i === index ? "true" : undefined} onClick={() => setIndex(i)}>
-        <i aria-hidden="true" />
-      </Button>)}
-      {canAnimate && <Button label={paused ? "Play slideshow" : "Pause slideshow"} size="sm" variant="ghost"
-        className={styles.playback} onClick={() => setPaused(!paused)}>
-        <i className={paused ? styles.play : styles.pause} aria-hidden="true" />
-      </Button>}
-    </HStack>
-  </aside>;
+  );
 }
