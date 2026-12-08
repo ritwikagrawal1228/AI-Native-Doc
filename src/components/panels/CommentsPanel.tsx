@@ -1,28 +1,47 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
+import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
-import { Divider } from "@astryxdesign/core/Divider";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { api } from "@/lib/client";
-import { MAX_COMMENT_LENGTH, type Comment, type CommentThread, type Role, type User } from "@/lib/types";
+import { MAX_COMMENT_LENGTH, type CommentThread, type Role, type User } from "@/lib/types";
 import { errorMessage, usePanelData } from "./usePanelData";
+import { Timestamp } from "@astryxdesign/core/Timestamp";
+import styles from "./panel.module.css";
 
-type Props = { docId: string; role: Role; user: User; editor: Editor | null };
+type Props = { docId: string; role: Role; user: User; editor: Editor | null; focusRequest?: number };
 
-export default function CommentsPanel({ docId, role, user, editor }: Props) {
+export default function CommentsPanel({ docId, role, user, editor, focusRequest }: Props) {
   const path = `/api/docs/${encodeURIComponent(docId)}/comments`;
   const { data, error, refresh } = usePanelData<{ threads: CommentThread[] }>(path, 5000);
-  const [quote, setQuote] = useState<string | null>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const [quote, setQuote] = useState("");
   const [body, setBody] = useState("");
-  const [replyTo, setReplyTo] = useState<string | null>(null);
-  const [reply, setReply] = useState("");
+  const [replies, setReplies] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const writable = role !== "viewer";
+  const open = data?.threads.filter((thread) => !thread.resolved);
+  const resolved = data?.threads.filter((thread) => thread.resolved);
+
+  useEffect(() => {
+    if (!editor) return;
+    function updateSelection() {
+      if (!editor) return;
+      const { from, to } = editor.state.selection;
+      const selected = editor.state.doc.textBetween(from, to, "\n").trim();
+      if (selected || editor.isFocused) setQuote(selected);
+    }
+    updateSelection();
+    editor.on("selectionUpdate", updateSelection);
+    return () => { editor.off("selectionUpdate", updateSelection); };
+  }, [editor]);
+  useEffect(() => { if (focusRequest) input.current?.focus(); }, [focusRequest]);
 
   async function change(method: string, id?: string, json?: object) {
     setBusy(true);
@@ -39,76 +58,77 @@ export default function CommentsPanel({ docId, role, user, editor }: Props) {
     }
   }
 
-  function startComment() {
-    const selection = editor?.state.selection;
-    const selected = selection && editor ? editor.state.doc.textBetween(selection.from, selection.to, "\n") : "";
-    if (selected.length > MAX_COMMENT_LENGTH) {
+  async function post(selected: boolean) {
+    if (!body.trim()) {
+      setActionError("Write a comment first.");
+      input.current?.focus();
+      return;
+    }
+    if (selected && quote.length > MAX_COMMENT_LENGTH) {
       setActionError(`Select up to ${MAX_COMMENT_LENGTH} characters to quote.`);
       return;
     }
-    setQuote(selected);
-    setActionError("");
+    if (await change("POST", undefined, { body: body.trim(), quote: selected ? quote : null })) setBody("");
   }
 
-  function comment(comment: Comment) {
-    return <VStack gap={1}>
-      <HStack gap={2} wrap="wrap">
-        <Text weight="semibold">{comment.authorName}</Text>
-        <Text type="supporting" color="secondary">{new Date(comment.createdAt).toLocaleString()}</Text>
+  function thread(item: CommentThread) {
+    return <VStack key={item.id} as="article" gap={2} className={styles.thread}>
+      <HStack gap={2} vAlign="center">
+        <Avatar name={item.authorName} size={28} />
+        <VStack gap={0}><Text weight="semibold">{item.authorName}</Text><Timestamp hasTooltip={false} format="relative_short" value={item.createdAt} /></VStack>
       </HStack>
-      <Text className="whitespace-pre-wrap break-words">{comment.body}</Text>
-      {writable && comment.authorId === user.id && <Button label={comment.parentId ? "Delete reply" : "Delete thread"}
-        variant="ghost" size="sm" isDisabled={busy} onClick={() => change("DELETE", comment.id)} />}
+      {item.quote ? <blockquote className={styles.quoted}>{item.quote}</blockquote> :
+        <Text type="supporting">General comment</Text>}
+      <Text className={styles.bodyText}>{item.body}</Text>
+      {item.replies.map((reply) => <HStack key={reply.id} gap={2} className={styles.reply}>
+        <Avatar name={reply.authorName} size={20} />
+        <VStack gap={1}>
+          <HStack gap={1} wrap="wrap" vAlign="center"><Text weight="semibold">{reply.authorName}</Text><Timestamp hasTooltip={false} format="relative_short" value={reply.createdAt} /></HStack>
+          <Text className={styles.bodyText}>{reply.body}</Text>
+          {writable && reply.authorId === user.id && <Button label="Delete reply" size="sm" variant="ghost" isDisabled={busy}
+            onClick={() => change("DELETE", reply.id)} />}
+        </VStack>
+      </HStack>)}
+      {writable && !item.resolved && <form className={styles.formRow} onSubmit={async (event) => {
+        event.preventDefault();
+        const value = replies[item.id]?.trim();
+        if (value && await change("POST", undefined, { body: value, parentId: item.id }))
+          setReplies((old) => ({ ...old, [item.id]: "" }));
+      }}>
+        <TextInput label={`Reply to ${item.authorName}`} isLabelHidden placeholder="Reply" size="sm"
+          value={replies[item.id] || ""} onChange={(value) => setReplies((old) => ({ ...old, [item.id]: value }))} />
+        <Button label="Reply" type="submit" size="sm" isDisabled={busy || !replies[item.id]?.trim()} />
+      </form>}
+      {writable && <HStack gap={2}>
+        <Button label={item.resolved ? "Reopen" : "Resolve"} size="sm" variant="ghost" isDisabled={busy}
+          onClick={() => change("PATCH", item.id, { resolved: !item.resolved })} />
+        {item.authorId === user.id && <Button label="Delete thread" size="sm" variant="ghost" isDisabled={busy}
+          onClick={() => change("DELETE", item.id)}>Delete</Button>}
+      </HStack>}
     </VStack>;
   }
 
-  return <VStack gap={4}>
-    {writable && (quote === null ? <Button label="Comment on selection" onClick={startComment} /> :
-      <VStack gap={2}>
-        {quote && <Text color="secondary">“{quote}”</Text>}
-        <TextArea label={quote ? "Comment on selection" : "General comment"} value={body} onChange={setBody}
-          hasAutoFocus isDisabled={busy} htmlMaxLength={MAX_COMMENT_LENGTH} />
-        <HStack gap={2}>
-          <Button label="Post comment" variant="primary" isDisabled={busy || !body.trim()}
-            onClick={async () => {
-              if (await change("POST", undefined, { body: body.trim(), quote: quote || null })) {
-                setBody("");
-                setQuote(null);
-              }
-            }} />
-          <Button label="Cancel" variant="ghost" isDisabled={busy} onClick={() => { setBody(""); setQuote(null); }} />
-        </HStack>
-      </VStack>)}
-    {actionError && <Text>{actionError}</Text>}
+  return <VStack gap={3} className={styles.panel}>
+    {writable ? <VStack gap={2} className={styles.composer}>
+      <Text type="supporting" className={styles.selection}>{quote ?
+        `Selected: “${quote.length > 90 ? quote.slice(0, 90) + "…" : quote}”` : "Select text in the document to comment on it."}</Text>
+      <TextArea ref={input} label="New comment" placeholder="Write a comment" value={body} onChange={setBody}
+        rows={3} htmlMaxLength={MAX_COMMENT_LENGTH} isDisabled={busy} />
+      {actionError && <Text role="alert">{actionError}</Text>}
+      <HStack gap={2} wrap="wrap">
+        <Button label="Comment on selection" variant="primary" isDisabled={busy || !quote} onClick={() => post(true)} />
+        <Button label="General comment" isDisabled={busy} onClick={() => post(false)} />
+      </HStack>
+    </VStack> : <Text type="supporting">You have view-only access. You can read comments but not add any.</Text>}
     {error && <VStack gap={1}><Text>{error}</Text><Button label="Retry loading comments" onClick={refresh} /></VStack>}
     {!data && !error && <Text>Loading comments…</Text>}
-    {data?.threads.length === 0 && <Text color="secondary">No comments yet.</Text>}
-    {data?.threads.map((thread) => <VStack key={thread.id} as="article" gap={2}>
-      <Divider />
-      {thread.quote && <Text color="secondary" className="break-words">“{thread.quote}”</Text>}
-      {thread.resolved && <Text type="supporting" weight="semibold">Resolved</Text>}
-      {comment(thread)}
-      {thread.replies.map((item) => <VStack key={item.id} paddingInlineStart={3}>{comment(item)}</VStack>)}
-      {writable && <HStack gap={2} wrap="wrap">
-        {!thread.resolved && replyTo !== thread.id && <Button label="Reply" size="sm" isDisabled={busy}
-          onClick={() => { setReplyTo(thread.id); setReply(""); }} />}
-        <Button label={thread.resolved ? "Reopen" : "Resolve"} size="sm" variant="ghost" isDisabled={busy}
-          onClick={() => change("PATCH", thread.id, { resolved: !thread.resolved })} />
-      </HStack>}
-      {writable && !thread.resolved && replyTo === thread.id && <VStack gap={2}>
-        <TextArea label={`Reply to ${thread.authorName}`} value={reply} onChange={setReply}
-          htmlMaxLength={MAX_COMMENT_LENGTH} isDisabled={busy} hasAutoFocus />
-        <HStack gap={2}>
-          <Button label="Post reply" variant="primary" isDisabled={busy || !reply.trim()}
-            onClick={async () => {
-              if (await change("POST", undefined, { body: reply.trim(), parentId: thread.id })) {
-                setReply("");
-                setReplyTo(null);
-              }
-            }} />
-          <Button label="Cancel reply" variant="ghost" isDisabled={busy} onClick={() => setReplyTo(null)} />
-        </HStack>
-      </VStack>}
-    </VStack>)}
+    {open?.length === 0 && <VStack gap={1} className={styles.empty}>
+      <Text weight="semibold">No open comments</Text>
+      {writable && <Text type="supporting">Select text and comment on it, or leave a general comment.</Text>}
+    </VStack>}
+    {open?.map(thread)}
+    {!!resolved?.length && <details className={styles.resolved}>
+      <summary>Resolved ({resolved.length})</summary>{resolved.map(thread)}
+    </details>}
   </VStack>;
 }

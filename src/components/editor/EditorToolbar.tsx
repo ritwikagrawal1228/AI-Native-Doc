@@ -5,10 +5,10 @@ import { Stack } from "@astryxdesign/core/Stack";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { Toolbar } from "@astryxdesign/core/Toolbar";
 import { useEditorState, type Editor } from "@tiptap/react";
-import { Bold, Heading1, Heading2, Heading3, Italic, List, ListOrdered, Pilcrow, Redo2, Underline, Undo2 } from "lucide-react";
+import { Bold, Heading1, Heading2, Heading3, Italic, List, ListOrdered, MessageSquare, Pilcrow, Redo2, Underline, Undo2 } from "lucide-react";
 import styles from "./editor.module.css";
 
-export function EditorToolbar({ editor }: { editor: Editor }) {
+export function EditorToolbar({ editor, onComment }: { editor: Editor; onComment?: () => void }) {
   useEditorState({ editor, selector: ({ transactionNumber }) => transactionNumber });
   const command = () => editor.chain().focus();
   const groups = [
@@ -46,6 +46,6 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
           <Button label="Redo" tooltip="Redo" aria-label="Redo" variant="ghost" isIconOnly icon={<Redo2 />} isDisabled={!editor.can().redo()} onClick={() => command().redo().run()} />
         </Stack>
       </Stack>
-    } />
+    } endContent={onComment && <Button label="Comment" aria-label="Comment" icon={<MessageSquare size={16} />} variant="ghost" size="sm" onClick={onComment} />} />
   );
 }

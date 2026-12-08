@@ -20,3 +20,15 @@
   .actions :is(button, a) { padding-inline: var(--spacing-2); }
   .workspace :global(.astryx-layout-panel) { max-height: 45dvh; }
 }
+
+.panelHeading {
+  padding: var(--spacing-2) var(--spacing-4);
+  border-block-end: var(--border-width) solid var(--color-border);
+  background: var(--color-background-card);
+}
+.panelHeading h2 { font-size: var(--text-heading-6-size); }
+.toolbarHost { width: 100%; }
+.toolbarHost :global(.astryx-toolbar) { flex: 1; }
+.liveEditor { min-height: 100%; display: flex; flex-direction: column; }
+.liveEditor:has(+ .previewHost:not(:empty)), .previewHost:empty { display: none; }
+.previewHost { min-height: 100%; padding: var(--spacing-5) var(--spacing-4); background: var(--color-background-muted); }
