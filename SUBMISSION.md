@@ -9,7 +9,7 @@ The shared Drive folder contains:
 - [ ] `SUBMISSION.md`: this checklist
 - [ ] `qa/REPORT.md`: the 11-step browser test, with `qa/screenshots/`
 - [ ] `LIVE_URL.txt`: https://ai-native-doc.onrender.com
-- [ ] `VIDEO_URL.txt`: [FILL: video URL]
+- [ ] `VIDEO_URL.txt`: https://ai-native-doc.onrender.com/walkthrough.mp4
 - [ ] Seeded accounts (also in README):
 
 | Name | Email | Password |

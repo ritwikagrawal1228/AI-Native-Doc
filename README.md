@@ -3,7 +3,7 @@
 A Google-Docs-style editor where several signed-in people write the same document in real time.
 
 - Live: https://ai-native-doc.onrender.com (free Render tier: the first load after a quiet period can take up to a minute)
-- Video walkthrough: [FILL: video URL]
+- Video walkthrough: https://ai-native-doc.onrender.com/walkthrough.mp4
 
 ## Screenshots
 
