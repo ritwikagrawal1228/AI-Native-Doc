@@ -25,6 +25,7 @@
   letter-spacing: -.075em;
   text-decoration: none;
 }
+.wordmark > * { font: inherit; letter-spacing: inherit; }
 .clerkRoot.clerkRoot, .clerkBox.clerkBox, .clerkCard.clerkCard, .clerkFooter.clerkFooter {
   width: 100%;
   max-width: none;
@@ -40,10 +41,10 @@
 .demoTitle { font-size: .84rem; margin-bottom: var(--spacing-1); }
 .copy.copy {
   justify-content: flex-start; width: 100%; padding-inline: 0;
-  height: auto; min-height: 1.6rem; background: transparent; box-shadow: none;
+  height: 1.7rem; min-height: 1.7rem; padding-block: 0; background: transparent; box-shadow: none;
 }
-.copy.copy > :last-child { flex: 1; justify-content: flex-start; gap: var(--spacing-2); }
-.copy svg { margin-inline-start: auto; color: var(--color-text-secondary); }
+.copy.copy > :first-child, .copy.copy > :first-child > :first-child { width: 100%; }
+.copyContent > :last-child { margin-inline-start: auto; color: var(--color-text-secondary); }
 .value.value { font-size: .77rem; letter-spacing: -.025em; user-select: all; }
 .showcase {
   --ink: var(--color-text-primary);
@@ -84,13 +85,14 @@
 .docMeta.docMeta { color: var(--color-text-secondary); font-size: .7rem; letter-spacing: .055em; text-transform: uppercase; }
 .paperTitle.paperTitle { margin-top: calc(0rem - var(--spacing-2)); font: var(--font-weight-semibold) 1.65rem/1.2 var(--font-family-heading); letter-spacing: -.045em; }
 .typing { position: relative; padding-block: var(--spacing-2); font: .79rem/1.7rem var(--font-family-code); }
-.typeLine.typeLine { width: 24ch; max-width: 100%; white-space: nowrap; overflow: hidden; font: inherit; animation: typing 4.5s steps(15,end) both; }
-.typeLine:nth-child(2) { animation-delay: .35s; }
+.typeRow { width: max-content; max-width: 100%; position: relative; }
+.typeLine.typeLine { white-space: nowrap; font: inherit; animation: typing 4.5s steps(15,end) both; }
+.typeRow:nth-child(2) > * { animation-delay: .35s; }
 .caretAlice, .caretBob {
-  position: absolute; top: .62rem; height: 1.25rem; left: 24ch; border-left: .12rem solid var(--cursor);
+  position: absolute; top: .2rem; height: 1.25rem; left: 100%; border-left: .12rem solid var(--cursor);
   animation: moving 4.5s steps(15,end) both; --cursor: var(--color-data-categorical-purple);
 }
-.caretBob { top: calc(2.32rem + var(--spacing-3)); --cursor: var(--color-data-categorical-teal); animation-delay: .35s; }
+.caretBob { --cursor: var(--color-data-categorical-teal); animation-delay: .35s; }
 .caretAlice b, .caretBob b {
   position: absolute; left: -.12rem; bottom: 100%; padding: .18rem .35rem; border-radius: .25rem .25rem .25rem 0;
   font: var(--font-weight-semibold) .59rem/1 var(--font-family-body); background: var(--cursor); color: var(--color-background-card);
@@ -115,8 +117,8 @@
 .pause, .play { display: block; width: .52rem; height: .67rem; border-inline: .13rem solid var(--color-text-primary); }
 .play { width: 0; height: 0; border: .34rem solid transparent; border-left: .52rem solid var(--color-text-primary); border-right: 0; }
 .showcase[data-playing="false"] .typeLine, .showcase[data-playing="false"] .caretAlice, .showcase[data-playing="false"] .caretBob { animation-play-state: paused; }
-@keyframes typing { 0%, 10% { width: 9ch; } 75%, 100% { width: 24ch; } }
-@keyframes moving { 0%, 10% { left: 9ch; } 75%, 100% { left: 24ch; } }
+@keyframes typing { 0%, 10% { clip-path: inset(0 62% 0 0); } 75%, 100% { clip-path: inset(0); } }
+@keyframes moving { 0%, 10% { left: 38%; } 75%, 100% { left: 100%; } }
 @keyframes paperIn { from { opacity: .55; transform: translateY(.3rem); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 49.999rem) {
   .frame { display: block; max-width: 30rem; }

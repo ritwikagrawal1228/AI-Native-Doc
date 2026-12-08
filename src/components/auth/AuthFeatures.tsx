@@ -22,9 +22,11 @@ function CopyValue({ value, password = false }: { value: string; password?: bool
   return <VStack gap={0}>
     <Button variant="ghost" size="sm" className={styles.copy} label={`Copy ${password ? "demo password" : value}`}
       onClick={async () => setFailed(!(await copy(value)))}>
-      {password && <Text type="supporting" color="secondary">Password</Text>}
-      <Text type="code" className={styles.value}>{value}</Text>
-      <Icon icon={isCopied ? "checkDouble" : "copy"} size="sm" />
+      <HStack as="span" gap={2} vAlign="center" className={styles.copyContent}>
+        {password && <Text type="supporting" color="secondary">Password</Text>}
+        <Text type="code" className={styles.value}>{value}</Text>
+        <Icon icon={isCopied ? "checkDouble" : "copy"} size="sm" />
+      </HStack>
     </Button>
     {failed && <Text type="supporting" role="status">Select the value to copy it manually.</Text>}
   </VStack>;
@@ -71,10 +73,14 @@ export function FeatureShowcase() {
           <Text type="supporting" className={styles.docMeta}>Product team</Text>
           <Text className={styles.paperTitle} weight="semibold">The launch plan</Text>
           {index === 0 && <VStack gap={3} className={styles.typing}>
-            <Text className={styles.typeLine}>Start with a shared draft.</Text>
-            <Text className={styles.typeLine}>Give every idea a place.</Text>
-            <HStack className={styles.caretAlice}><b>Alice</b></HStack>
-            <HStack className={styles.caretBob}><b>Bob</b></HStack>
+            <HStack className={styles.typeRow}>
+              <Text className={styles.typeLine}>Start with a shared draft.</Text>
+              <HStack className={styles.caretAlice}><b>Alice</b></HStack>
+            </HStack>
+            <HStack className={styles.typeRow}>
+              <Text className={styles.typeLine}>Give every idea a place.</Text>
+              <HStack className={styles.caretBob}><b>Bob</b></HStack>
+            </HStack>
           </VStack>}
           {index === 1 && <VStack gap={3}>
             <Text>Start with <mark className={styles.highlight}>a shared draft.</mark></Text>
