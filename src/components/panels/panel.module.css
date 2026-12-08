@@ -4,12 +4,15 @@
   background: var(--color-background-card);
   overflow-wrap: anywhere;
 }
-.composer {
+.composer, .historyComposer {
   display: grid; gap: var(--spacing-2); padding-bottom: var(--spacing-4);
   border-bottom: var(--border-width) solid var(--color-border);
 }
+.historyComposer { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.historyComposer :is(input, :global(.astryx-text-input)) { min-width: 0; max-width: 100%; }
+.historyComposer button { justify-self: start; max-width: 100%; }
 .composer textarea { min-height: 5.5rem; }
-.composer label { font-weight: var(--font-weight-semibold); }
+.composer label, .historyComposer label { font-weight: var(--font-weight-semibold); }
 .selection { border-inline-start: .18rem solid var(--color-border); padding-inline-start: var(--spacing-2); }
 .formRow { display: flex; gap: var(--spacing-2); align-items: center; }
 .formRow > :first-child { flex: 1; min-width: 0; }
