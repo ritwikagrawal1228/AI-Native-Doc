@@ -53,12 +53,18 @@ test("a reader sees edits and presence over the socket without editing controls"
     expect(readers[0].isEditable).toBe(false);
     await vi.waitFor(() => expect(writerHost.querySelectorAll('[aria-label="Connected people"] svg circle')).toHaveLength(2));
     expect(writerHost.querySelector('[role="img"][aria-label="Bob"]')).toBeTruthy();
+    expect(Array.from(writerHost.querySelectorAll('[role="toolbar"] button[aria-label]'),
+      (button) => button.getAttribute("aria-label"))).toEqual([
+      "Bold", "Italic", "Underline", "Heading 1", "Heading 2", "Heading 3", "Paragraph",
+      "Bullet list", "Numbered list", "Undo", "Redo",
+    ]);
     const bold = writerHost.querySelector<HTMLButtonElement>('button[aria-label="Bold"]')!;
     bold.click();
     writers[0].commands.insertContent("Shared words");
     await vi.waitFor(() => {
       expect(readers[0].getHTML()).toContain("<strong>Shared words</strong>");
       expect(bold.getAttribute("aria-pressed")).toBe("true");
+      expect(readerHost.querySelector(".collaboration-carets__label")?.textContent).toBe("Alice");
       expect(status).toHaveBeenCalledWith("saving");
       expect(status).toHaveBeenLastCalledWith("saved");
     });
