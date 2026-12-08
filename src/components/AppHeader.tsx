@@ -39,8 +39,10 @@ function DashboardAccount({ user }: { user: User }) {
       </VStack>
     }>
       <Button label="Account menu" variant="ghost" className={styles.accountButton}>
-        <Avatar name={user.name} size={28} className={styles.accountAvatar} />
-        <ChevronDown size={16} aria-hidden="true" />
+        <HStack as="span" gap={1} vAlign="center">
+          <Avatar name={user.name} size={28} className={styles.accountAvatar} />
+          <ChevronDown size={16} aria-hidden="true" />
+        </HStack>
       </Button>
     </Popover>
   );

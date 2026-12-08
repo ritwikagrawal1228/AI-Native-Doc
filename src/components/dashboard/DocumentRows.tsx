@@ -71,7 +71,7 @@ export function DocumentRows({ group, documents, query, counts, now, disabled, o
                       </HStack>
                     </TableCell>
                     <TableCell>
-                      <HStack gap={1.5} vAlign="center" className={styles.owner}>
+                      <HStack gap={1.5} vAlign="center" className={styles.owner} data-self={owned}>
                         <Avatar name={doc.ownerName} size={24} />
                         <Text color="secondary" type="supporting">{owned ? "You" : doc.ownerName}</Text>
                       </HStack>

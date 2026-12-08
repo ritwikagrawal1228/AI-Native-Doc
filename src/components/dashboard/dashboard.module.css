@@ -3,6 +3,8 @@
   background: color-mix(in srgb, var(--color-background-muted) 48%, var(--color-background-body));
 }
 
+:global(html[data-docs-mode="dark"]) .shell { background: var(--color-background-body); }
+
 .header {
   --bar: var(--color-text-primary);
   --on-bar: var(--color-background-body);
@@ -30,6 +32,7 @@
 }
 
 .searchField {
+  min-block-size: 2.375rem;
   background: color-mix(in srgb, var(--on-bar) 12%, var(--bar));
   border-color: color-mix(in srgb, var(--on-bar) 35%, var(--bar));
   color: var(--on-bar);
@@ -42,6 +45,11 @@
 .account .accountAvatar, .owner :global(.astryx-avatar) {
   background: var(--color-background-blue);
   color: var(--color-text-blue);
+}
+
+.owner[data-self="false"] :global(.astryx-avatar) {
+  background: var(--color-background-green);
+  color: var(--color-text-green);
 }
 
 .content {
