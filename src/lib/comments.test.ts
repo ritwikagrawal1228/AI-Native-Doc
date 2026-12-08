@@ -10,6 +10,12 @@ const bob = { id: "bob", name: "Bob Ortiz" };
 
 beforeEach(async () => {
   db = await getDb(":memory:");
+  // Clerk now owns accounts (no start-up seed), so the tests create their users.
+  await db.insert(schema.users).values([
+    { id: "alice", name: "Alice Chen", email: "alice@example.com", color: "#1f4fd1" },
+    { id: "bob", name: "Bob Ortiz", email: "bob@example.com", color: "#b4530a" },
+    { id: "carol", name: "Carol Diaz", email: "carol@example.com", color: "#0f766e" },
+  ]);
   await db.insert(schema.documents).values({ id: docId, title: "T", content: "", ownerId: "alice", createdAt: 1, updatedAt: 1 });
 });
 

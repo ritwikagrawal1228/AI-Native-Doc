@@ -1,10 +1,21 @@
-import { beforeAll, expect, test } from "vitest";
+import { beforeAll, expect, test, vi } from "vitest";
 import * as Y from "yjs";
 import { getDb, schema } from "../lib/db";
-import { createSession } from "../lib/session";
-import { SESSION_COOKIE } from "../lib/types";
+import { CLERK_SESSION_COOKIE } from "../lib/session";
 import { authenticate, htmlToYdoc, loadDocument, storeDocument, ydocToHtml } from "./collab";
 import { eq } from "drizzle-orm";
+
+// Clerk session tokens without network: "valid-<id>" verifies as user <id>, anything else is rejected.
+vi.mock("@clerk/backend", () => ({
+  verifyToken: async (token: string) => {
+    if (!token.startsWith("valid-")) throw new Error("invalid token");
+    return { sub: token.slice(6) };
+  },
+  createClerkClient: () => {
+    throw new Error("no Clerk API in tests");
+  },
+}));
+const sessionCookie = (id: string) => `${CLERK_SESSION_COOKIE}=valid-${id}`;
 
 // session.ts and access.ts use the process-wide connection; point it at a fresh in-memory database.
 (globalThis as unknown as { __db?: ReturnType<typeof getDb> }).__db = getDb("file::memory:");
@@ -15,12 +26,17 @@ const cookies: Record<string, string> = {};
 
 beforeAll(async () => {
   const db = await getDb();
+  await db.insert(schema.users).values([
+    { id: "alice", name: "Alice Chen", email: "alice@example.com", color: "#1f4fd1" },
+    { id: "bob", name: "Bob Ortiz", email: "bob@example.com", color: "#b4530a" },
+    { id: "carol", name: "Carol Diaz", email: "carol@example.com", color: "#0f766e" },
+  ]);
   await db.insert(schema.documents).values({ id: DOC_ID, title: "T", content: HTML, ownerId: "alice", createdAt: 1, updatedAt: 1 });
   await db.insert(schema.shares).values([
     { docId: DOC_ID, userId: "bob", role: "viewer" },
     { docId: DOC_ID, userId: "carol", role: "editor" },
   ]);
-  for (const id of ["alice", "bob", "carol"]) cookies[id] = `other=1; ${SESSION_COOKIE}=${(await createSession(id)).token}`;
+  for (const id of ["alice", "bob", "carol"]) cookies[id] = `other=1; ${sessionCookie(id)}`;
 });
 
 function connect(cookie: string | null) {
@@ -49,11 +65,11 @@ test("a viewer connection is read-only", async () => {
 
 test("a stranger and a signed-out client are rejected", async () => {
   const db = await getDb();
-  await db.insert(schema.users).values({ id: "dave", name: "Dave", email: "dave@example.com", passwordHash: "x", color: "#000000" });
-  const stranger = `${SESSION_COOKIE}=${(await createSession("dave")).token}`;
+  await db.insert(schema.users).values({ id: "dave", name: "Dave", email: "dave@example.com", color: "#000000" });
+  const stranger = sessionCookie("dave");
   await expect(connect(stranger).run()).rejects.toThrow("no access");
   await expect(connect(null).run()).rejects.toThrow("not signed in");
-  await expect(connect(`${SESSION_COOKIE}=bogus`).run()).rejects.toThrow("not signed in");
+  await expect(connect(`${CLERK_SESSION_COOKIE}=bogus`).run()).rejects.toThrow("not signed in");
 });
 
 test("load seeds from content, store writes ydoc and sanitized HTML back", async () => {

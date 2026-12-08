@@ -9,9 +9,15 @@ import { createVersion, diffVersions, getVersion, listVersions, versionHash } fr
 
 // getDb() without a URL reads DATABASE_URL once per process: point it at a throwaway file.
 const dir = mkdtempSync(path.join(tmpdir(), "versions-test-"));
-beforeAll(() => {
+beforeAll(async () => {
   process.env.DATABASE_URL = `file:${path.join(dir, "test.db")}`;
   delete (globalThis as { __db?: unknown }).__db;
+  // Clerk now owns accounts (no start-up seed), so the tests create their users.
+  await (await getDb()).insert(schema.users).values([
+    { id: "alice", name: "Alice Chen", email: "alice@example.com", color: "#1f4fd1" },
+    { id: "bob", name: "Bob Ortiz", email: "bob@example.com", color: "#b4530a" },
+    { id: "carol", name: "Carol Diaz", email: "carol@example.com", color: "#0f766e" },
+  ]);
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
