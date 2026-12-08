@@ -120,3 +120,29 @@
   from { opacity: 0; transform: translateY(var(--spacing-1)); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Moving micro-dot field behind the whole landing page. */
+.frame { position: relative; isolation: isolate; }
+.frame::before, .frame::after { content: ""; position: fixed; z-index: -1; pointer-events: none; }
+.frame::before {
+  inset: 0;
+  background-image: radial-gradient(circle at center, color-mix(in srgb, var(--color-text-primary) 34%, transparent) 0.0625rem, transparent 0.1rem);
+  background-size: 1.375rem 1.375rem;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 28%, black 0%, rgb(0 0 0 / 0.4) 60%, transparent 100%);
+  animation: dotDrift 28s linear infinite;
+}
+.frame::after {
+  inset: -25%;
+  z-index: -2;
+  background-image:
+    radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent),
+    radial-gradient(closest-side, color-mix(in srgb, var(--color-background-yellow) 26%, transparent), transparent);
+  background-size: 55% 55%, 45% 45%;
+  background-repeat: no-repeat;
+  background-position: 5% 0%, 95% 70%;
+  filter: blur(2.5rem);
+  animation: glowDrift 22s ease-in-out infinite alternate;
+}
+@keyframes dotDrift { to { background-position: 1.375rem 2.75rem; } }
+@keyframes glowDrift { to { background-position: 85% 45%, 10% 20%; } }
+@media (prefers-reduced-motion: reduce) { .frame::before, .frame::after { animation: none; } }
