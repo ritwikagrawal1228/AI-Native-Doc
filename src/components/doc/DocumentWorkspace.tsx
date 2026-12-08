@@ -94,7 +94,7 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
               <Token label={roleLabels[role]} />
               <output aria-label="Document save status"><Text type="supporting">{statusLabels[status]}</Text></output>
               {role === "owner" && <Button label="Share" variant="primary" size="sm" onClick={() => setSharing(true)} />}
-              <Link href={`${docPath}/export?format=md`}>Export Markdown</Link>
+              <Link href={`${docPath}/export?format=md`} download>Export Markdown</Link>
               {(["Comments", "History"] as const).map((name) => (
                 <Button
                   key={name}
