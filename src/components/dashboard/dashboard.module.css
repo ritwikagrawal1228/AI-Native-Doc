@@ -4,10 +4,17 @@
 }
 
 .header {
+  --bar: var(--color-text-primary);
+  --on-bar: var(--color-background-body);
   min-block-size: 3.5rem;
   padding: var(--spacing-2) max(var(--spacing-4), 2vw);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--bar);
+  color: var(--on-bar);
+}
+
+:global(html[data-docs-mode="dark"]) .header {
+  --bar: var(--color-background-surface);
+  --on-bar: var(--color-text-primary);
 }
 
 .brand {
@@ -23,14 +30,19 @@
 }
 
 .searchField {
-  background: color-mix(in srgb, var(--color-on-accent) 12%, var(--color-accent));
-  border-color: color-mix(in srgb, var(--color-on-accent) 35%, var(--color-accent));
-  color: var(--color-on-accent);
+  background: color-mix(in srgb, var(--on-bar) 12%, var(--bar));
+  border-color: color-mix(in srgb, var(--on-bar) 35%, var(--bar));
+  color: var(--on-bar);
 }
 
-.searchField input, .searchField svg { color: var(--color-on-accent); }
-.searchField input::placeholder { color: color-mix(in srgb, var(--color-on-accent) 80%, var(--color-accent)); }
+.searchField input, .searchField svg { color: var(--on-bar); }
+.searchField input::placeholder { color: color-mix(in srgb, var(--on-bar) 80%, var(--bar)); }
 .account { margin-inline-start: auto; }
+.account .accountButton { color: var(--on-bar); }
+.account .accountAvatar, .owner :global(.astryx-avatar) {
+  background: var(--color-background-blue);
+  color: var(--color-text-blue);
+}
 
 .content {
   box-sizing: border-box;
@@ -53,12 +65,12 @@
 
 .list table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; }
 .list th, .list td { padding-inline: var(--spacing-3); text-align: start; }
-.list th { height: 2.1rem; padding-block: 0; background: var(--color-background-surface); }
+.list th { height: 2.1rem; padding-block: 0; background: color-mix(in srgb, var(--color-background-muted) 30%, var(--color-background-card)); }
 .list td { height: 3.25rem; padding-block: var(--spacing-1); }
 .list th:first-child { padding-inline-start: var(--spacing-12); }
-.list th:nth-child(2) { width: 20%; }
-.list th:nth-child(3) { width: 15%; }
-.list th:nth-child(4) { width: 13%; }
+.list th:nth-child(2) { width: 19.5%; }
+.list th:nth-child(3) { width: 13.7%; }
+.list th:nth-child(4) { width: 12%; }
 .list th:last-child { width: 3.5rem; }
 .list tbody tr { position: relative; }
 .list time { color: var(--color-text-secondary); font-size: var(--text-supporting-size); white-space: nowrap; }
@@ -75,8 +87,8 @@
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-element);
   color: var(--color-text-primary);
-  background: var(--color-background-surface);
-  font-size: var(--font-size-xs);
+  background: color-mix(in srgb, var(--color-background-muted) 30%, var(--color-background-card));
+  font-size: var(--text-supporting-size);
   white-space: nowrap;
 }
 .access[data-role="editor"] { color: var(--color-text-accent); }
