@@ -31,14 +31,17 @@ function Attachments({ docId, role }: Pick<Props, "docId" | "role">) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const editable = role === "owner" || role === "editor";
 
-  async function run(request: () => Promise<unknown>) {
+  async function run(request: () => Promise<unknown>, done: string) {
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       await request();
       list.refresh();
+      setNotice(done);
     } catch (cause) {
       setError(errorMessage(cause));
     } finally {
@@ -52,7 +55,7 @@ function Attachments({ docId, role }: Pick<Props, "docId" | "role">) {
     if (!file) return;
     const body = new FormData();
     body.append("file", file);
-    void run(() => api(base, { method: "POST", body }));
+    void run(() => api(base, { method: "POST", body }), `Uploaded ${file.name}. It is attached to this document for everyone with access.`);
   }
 
   return (
@@ -64,6 +67,7 @@ function Attachments({ docId, role }: Pick<Props, "docId" | "role">) {
           <Text type="supporting">Up to 2 MB</Text>
         </HStack>}
         {error && <Text>{error}</Text>}
+        {notice && <output aria-live="polite"><Text weight="semibold">{notice}</Text></output>}
         {list.error && <VStack gap={1}>
           <Text>{list.error}</Text>
           <Button label="Retry loading attachments" onClick={list.refresh} />
@@ -72,10 +76,13 @@ function Attachments({ docId, role }: Pick<Props, "docId" | "role">) {
         {list.data?.attachments.length === 0 && <Text color="secondary">No attachments yet.</Text>}
         {!!list.data?.attachments.length && <List header="Files" hasDividers>
           {list.data.attachments.map((a) => (
-            <ListItem key={a.id} label={a.name} href={`${base}/${encodeURIComponent(a.id)}`}
+            <ListItem key={a.id} label={a.name}
               description={`${formatSize(a.size)} · ${a.uploaderName}`}
-              endContent={editable && <Button label={`Remove ${a.name}`} variant="ghost" size="sm" isDisabled={busy}
-                onClick={() => run(() => api(`${base}/${encodeURIComponent(a.id)}`, { method: "DELETE" }))}>Remove</Button>} />
+              endContent={<HStack gap={1}>
+                <Button label={`Download ${a.name}`} variant="secondary" size="sm" href={`${base}/${encodeURIComponent(a.id)}`}>Download</Button>
+                {editable && <Button label={`Remove ${a.name}`} variant="ghost" size="sm" isDisabled={busy}
+                  onClick={() => run(() => api(`${base}/${encodeURIComponent(a.id)}`, { method: "DELETE" }), `Removed ${a.name}.`)}>Remove</Button>}
+              </HStack>} />
           ))}
         </List>}
       </VStack>

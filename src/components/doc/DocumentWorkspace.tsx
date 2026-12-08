@@ -57,6 +57,19 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
   const size = isMobile ? "sm" : "md";
 
   useEffect(() => setPageSetup(loadPageSetup(docId)), [docId]);
+  // Leaving the document (tab hidden, page closed, or navigating away) saves a version; the server skips it when nothing changed.
+  // ponytail: snapshots what the collab server has persisted, so the last second of typing can miss this version.
+  useEffect(() => {
+    if (!editable) return;
+    const save = () => void fetch(`${docPath}/versions`, {
+      method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "Auto-saved on leaving" }),
+    }).catch(() => {});
+    const hidden = () => { if (document.visibilityState === "hidden") save(); };
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", save);
+    return () => { document.removeEventListener("visibilitychange", hidden); window.removeEventListener("pagehide", save); save(); };
+  }, [editable, docPath]);
 
   function changePageSetup(next: PageSetup) {
     setPageSetup(next);
