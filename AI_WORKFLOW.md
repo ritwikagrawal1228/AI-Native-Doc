@@ -16,7 +16,7 @@
 
 ## What was changed or rejected
 
-- The first plan (seeded users with a pick-a-user login, no real time) was rejected in favour of real auth, real-time editing, comments and history.
+- The first plan (seeded users with a pick-a-user login, no real time) was rejected by the candidate in favour of real auth, real-time editing, comments and history.
 - Custom password auth written by one agent was discarded for Clerk before it was merged.
 - A worker's proposal to patch one page's colours was rejected in favour of fixing the root cause: the CSS cascade layer order, globally.
 - A test that depended on a fixed one-second wait was rewritten to wait for the real condition.
@@ -25,4 +25,4 @@
 
 - Every lane ran typecheck and tests before hand-in.
 - The lead re-ran typecheck, the full test suite and a production build on main after every merge.
-- A separate browser-testing agent ran an 11-step end-to-end test on the live site: sign-in, rich text persistence, import, sharing with roles, real-time co-editing with presence, read-only viewer and commenter roles, comments with replies and resolve, version diff and restore, Markdown export, access removal, and sign-out redirect. All 11 steps passed; the report and screenshots are in `qa/`. The mobile check at 390px found layout problems, recorded in the same report.
+- A separate browser-testing agent ran an 11-step scenario with two signed-in users against the deployed site. Its report first caught that the deployed app rendered almost unstyled, which unit tests could not see. The report and screenshots are in `qa/`.
