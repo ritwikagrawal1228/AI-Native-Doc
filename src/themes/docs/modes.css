@@ -1,0 +1,34 @@
+/* These palette values feed the Docs theme's semantic tokens, including portals. */
+html[data-docs-mode="dark"] {
+  --docs-paper: #000;
+  --docs-surface: #111b30;
+  --docs-ink: #dceafd;
+  --docs-secondary: #bdcce1;
+  --docs-accent: #97c2f8;
+  --docs-on-accent: #101b31;
+  --docs-tint: #1a304f;
+  --docs-badge: #26446b;
+}
+
+html[data-docs-mode="sepia"] {
+  --docs-paper: #f4ecd8;
+  --docs-surface: #faf3e5;
+  --docs-ink: #3a2a1e;
+  --docs-secondary: #624e3a;
+  --docs-accent: #75401f;
+  --docs-on-accent: #fff8ea;
+  --docs-tint: #ebddc1;
+  --docs-badge: #dfcaa6;
+}
+
+/* The saved mode also styles the server-rendered wrapper before hydration. */
+html[data-astryx-theme="docs"],
+html[data-astryx-theme="docs"] [data-astryx-theme="docs"] {
+  color-scheme: light;
+  background-color: var(--color-background-body);
+}
+
+html[data-docs-mode="dark"],
+html[data-docs-mode="dark"] [data-astryx-theme="docs"] {
+  color-scheme: dark;
+}
