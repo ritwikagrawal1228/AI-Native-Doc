@@ -136,7 +136,7 @@ npx tsc --noEmit     # type check
 npm run build        # production build
 ```
 
-Current result: 123.
+Current result: 128 tests pass.
 
 ### One meaningful test, explained
 
