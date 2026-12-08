@@ -8,12 +8,20 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { useClipboard } from "@astryxdesign/core/hooks";
 import { api } from "@/lib/client";
-import type { Doc, Role, Share, ShareRole, User } from "@/lib/types";
+import type { Doc, LinkAccess, Role, Share, ShareRole, User } from "@/lib/types";
 import { errorMessage, usePanelData } from "./usePanelData";
 
 const roleLabels = { editor: "Can edit", commenter: "Can comment", viewer: "View only" };
 const roleOptions = Object.entries(roleLabels).map(([value, label]) => ({ value, label }));
+const linkLabels: Record<LinkAccess, string> = {
+  none: "Restricted (only people added)",
+  viewer: "Anyone with the link can view",
+  commenter: "Anyone with the link can comment",
+  editor: "Anyone with the link can edit",
+};
+const linkOptions = Object.entries(linkLabels).map(([value, label]) => ({ value, label }));
 
 type Props = { docId: string; role: Role; isOpen: boolean; onClose: () => void };
 
@@ -35,7 +43,10 @@ function ShareAccess({ docId, role }: Pick<Props, "docId" | "role">) {
   const [newRole, setNewRole] = useState<ShareRole>("viewer");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [savedLink, setSavedLink] = useState<LinkAccess | null>(null);
+  const { copy, isCopied } = useClipboard({ announce: "Link copied" });
   const owner = role === "owner";
+  const linkAccess = savedLink ?? doc.data?.doc.linkAccess ?? "none";
   const searchPath = owner && query.trim() && !person ? `/api/users?q=${encodeURIComponent(query.trim())}` : null;
   const search = usePanelData<{ users: User[] }>(searchPath);
   const matches = search.data?.users.filter((user) => user.id !== doc.data?.doc.ownerId && !shares.data?.shares.some((share) => share.userId === user.id));
@@ -62,12 +73,33 @@ function ShareAccess({ docId, role }: Pick<Props, "docId" | "role">) {
     }
   }
 
+  async function changeLink(access: LinkAccess) {
+    setBusy(true);
+    setError("");
+    try {
+      setSavedLink((await api<{ linkAccess: LinkAccess }>(`${base}/link`, { method: "PUT", json: { access } })).linkAccess);
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copyLink() {
+    if (!(await copy(`${window.location.origin}/docs/${encodeURIComponent(docId)}`))) setError("Could not copy the link. Copy it from the address bar.");
+  }
+
   return (
     <LayoutContent>
       <VStack gap={4}>
         {owner && <VStack gap={2}>
-          <TextInput label="Find a person" placeholder="Name or email" value={query} isDisabled={busy}
-            onChange={(value) => { setQuery(value); setPerson(null); setError(""); }} />
+          <HStack gap={2} wrap="wrap" vAlign="end">
+            <TextInput label="Find a person" placeholder="Name or email" value={query} isDisabled={busy}
+              onChange={(value) => { setQuery(value); setPerson(null); setError(""); }} />
+            <Selector label="Access" options={roleOptions} value={newRole} isDisabled={busy}
+              onChange={(value) => { if (value) setNewRole(value as ShareRole); }} />
+            <Button label="Share" variant="primary" isDisabled={busy || !person} onClick={() => person && update(person, newRole)} />
+          </HStack>
           {searchPath && !search.data && !search.error && <Text>Searching…</Text>}
           {search.error && <Text>{search.error}</Text>}
           {matches?.length === 0 && <Text>No matching people to add.</Text>}
@@ -75,11 +107,6 @@ function ShareAccess({ docId, role }: Pick<Props, "docId" | "role">) {
             <ListItem key={user.id} label={user.name} description={user.email}
               onClick={() => { setPerson(user); setQuery(user.email); }} />
           )}</List>}
-          {person && <HStack gap={2} wrap="wrap" vAlign="end">
-            <Selector label="Access" options={roleOptions} value={newRole} isDisabled={busy}
-              onChange={(value) => { if (value) setNewRole(value as ShareRole); }} />
-            <Button label="Share" variant="primary" isDisabled={busy} onClick={() => update(person, newRole)} />
-          </HStack>}
         </VStack>}
         {error && <Text>{error}</Text>}
         {loadError && <VStack gap={1}>
@@ -103,6 +130,11 @@ function ShareAccess({ docId, role }: Pick<Props, "docId" | "role">) {
             ))}
           </List>
           {shares.data.shares.length === 0 && <Text color="secondary">Only the owner has access.</Text>}
+          <HStack gap={2} wrap="wrap" vAlign="end">
+            <Selector label="General access" options={linkOptions} value={linkAccess} isDisabled={busy} isReadOnly={!owner}
+              onChange={(value) => { if (value && value !== linkAccess) void changeLink(value as LinkAccess); }} />
+            <Button label={isCopied ? "Link copied" : "Copy link"} onClick={copyLink} />
+          </HStack>
         </VStack>}
       </VStack>
     </LayoutContent>

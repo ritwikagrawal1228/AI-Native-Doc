@@ -145,3 +145,53 @@ test("an owner can find a person by email, share, then remove access", async () 
   expect(granted).toBe(false);
   expect(host.textContent).toContain("Only the owner has access.");
 });
+
+test("an owner sees the role picker up front, sets general access and copies the link", async () => {
+  const puts: unknown[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+    if (url === "/api/docs/doc/link") {
+      expect(init.method).toBe("PUT");
+      const body = JSON.parse(String(init.body));
+      puts.push(body);
+      return Response.json({ linkAccess: body.access });
+    }
+    if (url.endsWith("/shares")) return Response.json({ shares: [] });
+    return Response.json({ doc: { ownerId: user.id, ownerName: user.name, linkAccess: "none" } });
+  }));
+  const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+  await act(() => root.render(createElement(ShareDialog, { docId: "doc", role: "owner", isOpen: true, onClose: () => {} })));
+  const combo = (name: string) => [...document.querySelectorAll<HTMLElement>("dialog [role=combobox]")]
+    .find((node) => node.getAttribute("aria-label")?.includes(name) || node.textContent?.includes(name));
+
+  // No one searched yet, but the scope and the Share action are already visible.
+  expect(combo("View only")).toBeDefined();
+  expect(button("Share").getAttribute("aria-disabled")).toBe("true");
+
+  const general = combo("Restricted (only people added)");
+  expect(general).toBeDefined();
+  await act(() => general!.click());
+  const option = [...document.querySelectorAll<HTMLElement>("[role=option]")].find((node) => node.textContent?.includes("Anyone with the link can comment"));
+  expect(option).toBeDefined();
+  await act(() => option!.click());
+  await act(() => vi.waitFor(() => expect(puts).toEqual([{ access: "commenter" }])));
+  expect(combo("Anyone with the link can comment")).toBeDefined();
+
+  await act(() => button("Copy link").click());
+  expect(write).toHaveBeenCalledWith(`${window.location.origin}/docs/doc`);
+  expect(button("Link copied")).toBeDefined();
+});
+
+test("non-owners see general access read-only and can still copy the link", async () => {
+  const fetcher = vi.fn(async (url: string) => url.endsWith("/shares") ?
+    Response.json({ shares: [] }) : Response.json({ doc: { ownerName: "Alice", ownerId: "u1", linkAccess: "viewer" } }));
+  vi.stubGlobal("fetch", fetcher);
+  await act(() => root.render(createElement(ShareDialog, { docId: "doc", role: "editor", isOpen: true, onClose: () => {} })));
+  const general = [...document.querySelectorAll<HTMLElement>("dialog [role=combobox]")];
+  expect(general).toHaveLength(1);
+  expect(general[0].textContent).toContain("Anyone with the link can view");
+  expect(general[0].getAttribute("aria-readonly")).toBe("true");
+  await act(() => general[0].click());
+  expect(document.querySelector("[role=option]")).toBeNull();
+  expect(button("Copy link")).toBeDefined();
+  expect(fetcher.mock.calls.some(([url]) => url.endsWith("/link"))).toBe(false);
+});
