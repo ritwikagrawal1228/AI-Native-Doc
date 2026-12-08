@@ -1,9 +1,9 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
-const isPublic = createRouteMatcher(["/login(.*)", "/signup(.*)", "/api(.*)"]);
+const isPublic = createRouteMatcher(["/", "/login(.*)", "/signup(.*)", "/api(.*)"]);
 
-// Signed-out page visits go to /login. API routes answer 401 JSON themselves.
+// Protected page visits require sign-in. API routes answer 401 JSON themselves.
 export default clerkMiddleware(async (auth, req) => {
   if (isPublic(req)) return;
   const { userId } = await auth();

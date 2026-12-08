@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import { Text } from "@astryxdesign/core/Text";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { AppHeader } from "@/components/AppHeader";
 import { Dashboard } from "@/components/dashboard/Dashboard";
+import { LandingPage } from "@/components/landing/LandingPage";
 import { getCurrentUser } from "@/lib/auth";
 
-async function SignedInHome() {
+async function HomeContent() {
   await connection();
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) return <LandingPage />;
 
   return (
     <>
@@ -21,8 +21,8 @@ async function SignedInHome() {
 
 export default function Home() {
   return (
-    <Suspense fallback={<Text>Loading documents…</Text>}>
-      <SignedInHome />
+    <Suspense fallback={<Text>Loading…</Text>}>
+      <HomeContent />
     </Suspense>
   );
 }
