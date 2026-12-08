@@ -17,6 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <ClerkProvider
+          localization={{ signIn: { start: { title: "Sign in to Docs" } } }}
           appearance={{
             variables: {
               colorPrimary: "var(--color-text-primary)",
