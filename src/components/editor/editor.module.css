@@ -62,7 +62,13 @@
 .sheet :global(.collaboration-carets__caret) { position: relative; border-inline-start: medium solid; pointer-events: none; }
 .sheet :global(.collaboration-carets__label) {
   position: absolute; bottom: 100%; inset-inline-start: 0; padding-inline: var(--spacing-1);
-  white-space: nowrap; user-select: none; font-size: .75em; color: var(--color-on-accent);
+  white-space: nowrap; user-select: none; font-size: .75em;
+  color: var(--color-text-primary);
+  /* Tiptap sets the peer color inline. Keep it on the leading stripe. */
+  background-color: var(--color-background-card) !important;
+  border-inline-start: var(--spacing-1) solid;
+  border-color: inherit;
+  box-shadow: var(--shadow-low);
   border-radius: var(--radius-inner) var(--radius-inner) 0 0;
 }
 

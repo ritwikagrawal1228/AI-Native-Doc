@@ -36,14 +36,14 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
         {groups.map((group) => (
           <Stack direction="horizontal" key={group[0].label} className={styles.group}>
             {group.map(({ label, Icon, active, run }) => (
-              <ToggleButton key={label} label={label} isIconOnly icon={<Icon />}
+              <ToggleButton key={label} label={label} tooltip={label} aria-label={label} isIconOnly icon={<Icon />}
                 isPressed={active} onPressedChange={run} />
             ))}
           </Stack>
         ))}
         <Stack direction="horizontal" className={styles.group}>
-          <Button label="Undo" variant="ghost" isIconOnly icon={<Undo2 />} isDisabled={!editor.can().undo()} onClick={() => command().undo().run()} />
-          <Button label="Redo" variant="ghost" isIconOnly icon={<Redo2 />} isDisabled={!editor.can().redo()} onClick={() => command().redo().run()} />
+          <Button label="Undo" tooltip="Undo" aria-label="Undo" variant="ghost" isIconOnly icon={<Undo2 />} isDisabled={!editor.can().undo()} onClick={() => command().undo().run()} />
+          <Button label="Redo" tooltip="Redo" aria-label="Redo" variant="ghost" isIconOnly icon={<Redo2 />} isDisabled={!editor.can().redo()} onClick={() => command().redo().run()} />
         </Stack>
       </Stack>
     } />

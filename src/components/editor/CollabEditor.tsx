@@ -103,12 +103,13 @@ function EditorSession({ docId, user, role, onReady, onStatus }: Props) {
     editor?.setEditable(editable, false);
   }, [editor, editable]);
 
+  const showPeers = peers.length > 0 && status !== "offline";
   return (
     <Stack className={styles.canvas}>
-      {(editor || peers.length > 0) && !denied && (
+      {((editor && editable) || showPeers) && !denied && (
         <Stack direction="horizontal" vAlign="center" gap={2} className={styles.ribbon}>
           {editable && editor && <EditorToolbar editor={editor} />}
-          {peers.length > 0 && status !== "offline" && (
+          {showPeers && (
             <Stack direction="horizontal" wrap="wrap" gap={2} className={styles.presence} aria-label="Connected people" role="group">
               {peers.map(({ clientId, name, color }) => (
                 <Avatar key={clientId} name={name} size="sm" status={
