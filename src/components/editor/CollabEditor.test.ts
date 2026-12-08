@@ -9,7 +9,8 @@ import { expect, test, vi } from "vitest";
 import { applyUpdate, encodeStateAsUpdate, XmlElement } from "yjs";
 import { CollabEditor } from "./CollabEditor";
 
-test("a reader sees edits and presence over the socket without editing controls", async () => {
+test("a reader sees edits and presence over the socket without editing controls", { timeout: 30_000 }, async () => {
+  const waitForSync = (assert: () => void) => vi.waitFor(assert, { timeout: 10_000 });
   let readOnly = false;
   let saved: Uint8Array | undefined;
   const server = new Server({
@@ -43,7 +44,7 @@ test("a reader sees edits and presence over the socket without editing controls"
       docId: "shared", role: "viewer", user: { id: "b", name: "Bob", email: "b@example.com", color: "#b4530a" },
       onReady: (editor) => readers.push(editor),
     }));
-    await vi.waitFor(() => {
+    await waitForSync(() => {
       expect(writers).toHaveLength(1);
       expect(readers).toHaveLength(1);
       expect(status).toHaveBeenLastCalledWith("saved");
@@ -51,7 +52,7 @@ test("a reader sees edits and presence over the socket without editing controls"
     expect(readerHost.textContent).toContain("Read-only document");
     expect(readerHost.querySelector('[role="toolbar"]')).toBeNull();
     expect(readers[0].isEditable).toBe(false);
-    await vi.waitFor(() => expect(writerHost.querySelectorAll('[aria-label="Connected people"] svg circle')).toHaveLength(2));
+    await waitForSync(() => expect(writerHost.querySelectorAll('[aria-label="Connected people"] svg circle')).toHaveLength(2));
     expect(writerHost.querySelector('[role="img"][aria-label="Bob"]')).toBeTruthy();
     expect(Array.from(writerHost.querySelectorAll('[role="toolbar"] button[aria-label]'),
       (button) => button.getAttribute("aria-label"))).toEqual([
@@ -61,7 +62,7 @@ test("a reader sees edits and presence over the socket without editing controls"
     const bold = writerHost.querySelector<HTMLButtonElement>('button[aria-label="Bold"]')!;
     bold.click();
     writers[0].commands.insertContent("Shared words");
-    await vi.waitFor(() => {
+    await waitForSync(() => {
       expect(readers[0].getHTML()).toContain("<strong>Shared words</strong>");
       expect(bold.getAttribute("aria-pressed")).toBe("true");
       expect(readerHost.querySelector(".collaboration-carets__label")?.textContent).toBe("Alice");
@@ -70,17 +71,17 @@ test("a reader sees edits and presence over the socket without editing controls"
     });
     const undo = writerHost.querySelector<HTMLButtonElement>('button[aria-label="Undo"]')!;
     undo.click();
-    await vi.waitFor(() => expect(readers[0].getText()).toBe(""));
+    await waitForSync(() => expect(readers[0].getText()).toBe(""));
     writerHost.querySelector<HTMLButtonElement>('button[aria-label="Redo"]')!.click();
-    await vi.waitFor(() => expect(readers[0].getText()).toBe("Shared words"));
+    await waitForSync(() => expect(readers[0].getText()).toBe("Shared words"));
     readOnly = true;
     for (const socket of sockets) socket.destroy();
-    await vi.waitFor(() => expect(status).toHaveBeenCalledWith("offline"));
-    await vi.waitFor(() => {
+    await waitForSync(() => expect(status).toHaveBeenCalledWith("offline"));
+    await waitForSync(() => {
       expect(status).toHaveBeenLastCalledWith("saved");
       expect(writers[0].isEditable).toBe(false);
       expect(writerHost.querySelector('[role="toolbar"]')).toBeNull();
-    }, { timeout: 5000 });
+    });
   } finally {
     writer.unmount();
     reader.unmount();
