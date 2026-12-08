@@ -21,6 +21,11 @@ async function init(client: Client): Promise<Db> {
   const columns = await client.execute("PRAGMA table_info(users)");
   if (columns.rows.some((c) => c.name === "password_hash")) await client.execute("ALTER TABLE users DROP COLUMN password_hash");
   await client.execute("DROP TABLE IF EXISTS sessions");
+  // Databases created before link sharing: add the column, existing documents stay restricted.
+  const docColumns = await client.execute("PRAGMA table_info(documents)");
+  if (!docColumns.rows.some((c) => c.name === "link_access")) {
+    await client.execute("ALTER TABLE documents ADD COLUMN link_access TEXT NOT NULL DEFAULT 'none'");
+  }
   return drizzle(client, { schema });
 }
 

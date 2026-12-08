@@ -17,6 +17,7 @@ export const documents = sqliteTable("documents", {
     .references(() => users.id),
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
+  linkAccess: text("link_access", { enum: ["none", "viewer", "commenter", "editor"] }).notNull().default("none"),
 });
 
 export const shares = sqliteTable(

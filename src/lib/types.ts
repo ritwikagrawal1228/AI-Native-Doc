@@ -1,6 +1,7 @@
 // Shared contract. Every lane codes against these shapes. Do not change without the lead.
 export type Role = "owner" | "editor" | "commenter" | "viewer";
 export type ShareRole = Exclude<Role, "owner">;
+export type LinkAccess = "none" | ShareRole; // what any signed-in user with the link gets
 export type Action = "read" | "comment" | "edit" | "share" | "delete";
 
 export interface User {
@@ -22,6 +23,7 @@ export interface DocSummary {
 export interface Doc extends DocSummary {
   content: string; // sanitized HTML, kept current by the collab server and PATCH
   createdAt: number;
+  linkAccess: LinkAccess;
 }
 
 export interface Share {

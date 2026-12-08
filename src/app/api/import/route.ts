@@ -20,6 +20,6 @@ export async function POST(req: Request) {
   const row = { id: crypto.randomUUID(), title: titleFromFileName(file.name), content, ownerId: user.id, createdAt: now, updatedAt: now };
   const db = await getDb();
   await db.insert(schema.documents).values(row);
-  const doc: Doc = { ...row, ownerName: user.name, role: "owner" };
+  const doc: Doc = { ...row, ownerName: user.name, role: "owner", linkAccess: "none" };
   return Response.json({ doc }, { status: 201 });
 }

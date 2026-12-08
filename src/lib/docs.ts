@@ -9,6 +9,7 @@ import {
   type Action,
   type Doc,
   type DocSummary,
+  type LinkAccess,
   type Role,
   type Share,
   type User,
@@ -64,6 +65,7 @@ const shareInput = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email"),
   role: z.enum(["editor", "commenter", "viewer"]),
 });
+const linkInput = z.object({ access: z.enum(["none", "viewer", "commenter", "editor"]) });
 
 function cleanTitle(t: string): string {
   return t.trim() || DEFAULT_TITLE;
@@ -95,6 +97,7 @@ async function loadDoc(docId: string, role: Role): Promise<Doc> {
       ownerName: schema.users.name,
       createdAt: schema.documents.createdAt,
       updatedAt: schema.documents.updatedAt,
+      linkAccess: schema.documents.linkAccess,
     })
     .from(schema.documents)
     .innerJoin(schema.users, eq(schema.users.id, schema.documents.ownerId))
@@ -204,4 +207,12 @@ export async function removeShare(user: User, docId: string, userId: string): Pr
   await authorize(user, docId, "share");
   const db = await getDb();
   await db.delete(schema.shares).where(and(eq(schema.shares.docId, docId), eq(schema.shares.userId, userId)));
+}
+
+export async function setLinkAccess(user: User, docId: string, input: unknown): Promise<LinkAccess> {
+  await authorize(user, docId, "share");
+  const { access } = parse(linkInput, input);
+  const db = await getDb();
+  await db.update(schema.documents).set({ linkAccess: access }).where(eq(schema.documents.id, docId));
+  return access;
 }
