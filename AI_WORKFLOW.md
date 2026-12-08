@@ -11,7 +11,7 @@
 ## Where AI sped things up
 
 - **Parallel lanes against one contract.** Auth, the document API, the real-time server, the editor UI and the import/export work ran at the same time, because the contract fixed the shared types, routes and component props up front.
-- **Tests alongside the code.** Each lane wrote tests for its own module and had to pass them before reporting done. The suite has 101 tests.
+- **Tests alongside the code.** Each lane wrote tests for its own module and had to pass them before reporting done. The suite has 113 tests.
 - **Docs.** The README, architecture notes and this file were drafted from the contract and the code.
 
 ## What was changed or rejected
