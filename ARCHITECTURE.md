@@ -9,6 +9,104 @@ One Node process serves everything:
 
 There is no separate frontend host and no separate collaboration service.
 
+## Diagrams
+
+### System
+
+```mermaid
+flowchart LR
+  B["Browser<br/>Next.js pages, Tiptap editor, Yjs"] -->|"HTTPS: pages and /api"| N
+  B <-->|"WebSocket /collab: Yjs updates and presence"| W
+  subgraph P["One Node process on Render: server.ts"]
+    N["Next.js App Router<br/>pages and JSON API"]
+    W[Hocuspocus collab server]
+    G["access.ts<br/>getDocRole and can"]
+    N --> G
+    W --> G
+  end
+  N -->|session| C["Clerk<br/>or local demo sign-in outside production"]
+  W -->|session| C
+  G --> D[("Turso / libSQL<br/>local.db file locally")]
+  N --> D
+  W -->|persist document| D
+```
+
+### Who can do what
+
+```mermaid
+flowchart TD
+  R[Request or WebSocket connect] --> S{Signed in?}
+  S -- no --> X[401 or redirect to sign-in]
+  S -- yes --> O{Owner of the document?}
+  O -- yes --> OW["owner: read, comment, edit, share, delete"]
+  O -- no --> H["Take the higher of<br/>the person's share role and the link role"]
+  H --> N{Any role?}
+  N -- no --> NF["404: no access"]
+  N -- viewer --> V[read]
+  N -- commenter --> CM["read, comment"]
+  N -- editor --> E["read, comment, edit"]
+```
+
+### Data
+
+```mermaid
+erDiagram
+  USERS ||--o{ DOCUMENTS : owns
+  USERS ||--o{ SHARES : "is granted"
+  DOCUMENTS ||--o{ SHARES : "shared through"
+  DOCUMENTS ||--o{ VERSIONS : "has history"
+  DOCUMENTS ||--o{ COMMENTS : "has threads"
+  DOCUMENTS ||--o{ ATTACHMENTS : "has files"
+  USERS ||--o{ COMMENTS : writes
+  USERS ||--o{ VERSIONS : saves
+  USERS ||--o{ ATTACHMENTS : uploads
+  DOCUMENTS {
+    text id
+    text owner_id
+    text title
+    text content
+    text link_access "none, viewer, commenter, editor"
+  }
+  SHARES {
+    text doc_id
+    text user_id
+    text role "viewer, commenter, editor"
+  }
+  VERSIONS {
+    text id
+    text parent_id
+    text hash
+    text message
+  }
+```
+
+### User flow: share a document and work on it together
+
+```mermaid
+sequenceDiagram
+  actor Alice
+  actor Bob
+  participant App as Docs pages and API
+  participant Collab as Collab server
+  participant DB as Database
+  Alice->>App: Sign in, create "Q3 launch plan"
+  App->>DB: Insert document (owner: Alice)
+  Alice->>App: Share with Bob as "Can edit"
+  App->>DB: Save share (role: editor)
+  Bob->>App: Sign in, open it from "Shared with me"
+  App->>DB: getDocRole(Bob) returns editor
+  Alice->>Collab: Connect and type
+  Bob->>Collab: Connect and type
+  Collab-->>Alice: Bob's edits and cursor
+  Collab-->>Bob: Alice's edits and cursor
+  Collab->>DB: Persist the merged document
+  Bob->>App: Comment on selected text
+  App-->>Alice: Highlight and thread appear
+  Alice->>App: Leave the page
+  App->>DB: Save a version automatically
+  Alice->>App: Later: open History, restore a version
+```
+
 ## Stack
 
 - **Auth**: Clerk. Hosted sign-in and sign-up, on a development instance. The app stores no passwords.
