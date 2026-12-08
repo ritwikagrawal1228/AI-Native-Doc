@@ -14,7 +14,7 @@ import { Suspense, useState, type ReactNode } from "react";
 import { ThemeSwitcher } from "@/theme-provider";
 import type { User } from "@/lib/types";
 
-function DashboardAccount({ user }: { user: User }) {
+export function DashboardAccount({ user }: { user: User }) {
   const clerk = useClerk();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");

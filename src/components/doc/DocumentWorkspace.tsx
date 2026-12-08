@@ -1,25 +1,26 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { Editor } from "@tiptap/react";
 import { Button } from "@astryxdesign/core/Button";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
-import { HStack, Layout, LayoutContent, LayoutPanel } from "@astryxdesign/core/Layout";
+import { HStack, Layout, LayoutContent, LayoutPanel, VStack } from "@astryxdesign/core/Layout";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { X } from "lucide-react";
-import { Link } from "@astryxdesign/core/Link";
+import { ArrowLeft, Download, FileCog, History, MessageSquare, Printer, UserPlus, X } from "lucide-react";
+import { Popover } from "@astryxdesign/core/Popover";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { ToggleButton } from "@astryxdesign/core/ToggleButton";
+import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import styles from "./workspace.module.css";
 import { Token } from "@astryxdesign/core/Token";
-import { AppHeader } from "@/components/AppHeader";
+import { DashboardAccount } from "@/components/AppHeader";
 import { CollabEditor } from "@/components/editor/CollabEditor";
 import CommentsPanel from "@/components/panels/CommentsPanel";
 import HistoryPanel from "@/components/panels/HistoryPanel";
 import ShareDialog from "@/components/panels/ShareDialog";
 import { api } from "@/lib/client";
 import type { Doc, Role, User } from "@/lib/types";
+import { defaultPageSetup, loadPageSetup, orientations, pageRule, pageSizes, savePageSetup, type PageSetup } from "./pageSetup";
 
 const roleLabels = { owner: "Owner", editor: "Can edit", commenter: "Can comment", viewer: "View only" };
 const statusLabels = { connecting: "Connecting", saving: "Saving", saved: "Saved", offline: "Offline" };
@@ -44,9 +45,19 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
   const [focusComment, setFocusComment] = useState(0);
   const [thread, setThread] = useState<string | null>(null);
   const [panel, setPanel] = useState<"Comments" | "History" | null>(null);
+  const [presenceHost, setPresenceHost] = useState<HTMLElement | null>(null);
+  const [pageSetup, setPageSetup] = useState(defaultPageSetup);
   const isMobile = useMediaQuery("(max-width: 768px)");
   const editable = role === "owner" || role === "editor";
   const docPath = `/api/docs/${encodeURIComponent(docId)}`;
+  const size = isMobile ? "sm" : "md";
+
+  useEffect(() => setPageSetup(loadPageSetup(docId)), [docId]);
+
+  function changePageSetup(next: PageSetup) {
+    setPageSetup(next);
+    savePageSetup(docId, next);
+  }
 
   async function rename(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -80,15 +91,16 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
 
   return (
     <>
+      <style>{pageRule(pageSetup)}</style>
       <Layout
         height="fill"
         className={styles.workspace}
         header={<>
-          <AppHeader user={user}>
-            <HStack className={styles.headerRow} gap={2} wrap="wrap" align="center">
-              <Link href="/">Dashboard</Link>
+          <HStack as="header" className={styles.header} gap={3} wrap="wrap" vAlign="center">
+            <IconButton label="Back to dashboard" tooltip="Back to dashboard" icon={<ArrowLeft size={18} />} variant="ghost" href="/" />
+            <VStack className={styles.titleBlock}>
               <form onSubmit={rename}>
-                <HStack gap={1} wrap="wrap" align="center">
+                <HStack gap={1} vAlign="center">
                   <TextInput
                     label="Document title"
                     isLabelHidden
@@ -105,25 +117,55 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
                   )}
                 </HStack>
               </form>
-              <Token label={roleLabels[role]} />
-              <output aria-label="Document save status"><Text type="supporting">{statusLabels[status]}</Text></output>
-              <HStack gap={1} wrap="wrap" align="center" className={styles.actions}>
-                {role === "owner" && <Button label="Share" variant="secondary" size={isMobile ? "sm" : "md"} onClick={() => setSharing(true)} />}
-                <Button label="Export Markdown" variant="secondary" size={isMobile ? "sm" : "md"} href={`${docPath}/export?format=md`} />
-                {(["Comments", "History"] as const).map((name) => (
-                  <ToggleButton key={name} label={name} size={isMobile ? "sm" : "md"} isPressed={panel === name}
-                    onPressedChange={() => setPanel(panel === name ? null : name)} />
-                ))}
+              <HStack gap={2} vAlign="center" className={styles.meta}>
+                <output aria-label="Document save status"><Text type="supporting">{statusLabels[status]}</Text></output>
+                <Token label={roleLabels[role]} size="sm" />
               </HStack>
+            </VStack>
+            <HStack gap={2} wrap="wrap" vAlign="center" className={styles.actions}>
+              <section ref={setPresenceHost} className={styles.presenceHost} />
+              {role === "owner" && <Button label="Share" variant="primary" icon={<UserPlus size={16} />} size={size}
+                isIconOnly={isMobile} tooltip={isMobile ? "Share" : undefined} onClick={() => setSharing(true)} />}
+              <Button label="Export" variant="secondary" icon={<Download size={16} />} size={size} isIconOnly={isMobile}
+                tooltip="Export Markdown" href={`${docPath}/export?format=md`} />
+              {([["Comments", MessageSquare], ["History", History]] as const).map(([name, Icon]) => (
+                <ToggleButton key={name} label={name} icon={<Icon size={16} />} size={size} isIconOnly={isMobile}
+                  isPressed={panel === name} onPressedChange={() => setPanel(panel === name ? null : name)} />
+              ))}
+              <Popover label="Page setup" alignment="end" content={
+                <VStack gap={3}>
+                  <Text weight="semibold">Page setup</Text>
+                  <VStack gap={1}>
+                    <Text type="supporting">Size</Text>
+                    <ToggleButtonGroup label="Page size" size="sm" value={pageSetup.size}
+                      onChange={(value) => value && changePageSetup({ ...pageSetup, size: value as PageSetup["size"] })}>
+                      {pageSizes.map((name) => <ToggleButton key={name} value={name} label={name} />)}
+                    </ToggleButtonGroup>
+                  </VStack>
+                  <VStack gap={1}>
+                    <Text type="supporting">Orientation</Text>
+                    <ToggleButtonGroup label="Orientation" size="sm" value={pageSetup.orientation}
+                      onChange={(value) => value && changePageSetup({ ...pageSetup, orientation: value as PageSetup["orientation"] })}>
+                      {orientations.map((name) => <ToggleButton key={name} value={name} label={name[0].toUpperCase() + name.slice(1)} />)}
+                    </ToggleButtonGroup>
+                  </VStack>
+                </VStack>
+              }>
+                <Button label="Page setup" tooltip="Page setup" variant="secondary" icon={<FileCog size={16} />} size={size} isIconOnly />
+              </Popover>
+              <Button label="Print" tooltip="Print" variant="secondary" icon={<Printer size={16} />} size={size} isIconOnly
+                onClick={() => window.print()} />
+              <DashboardAccount user={user} />
             </HStack>
-          </AppHeader>
+          </HStack>
           <section ref={setToolbarHost} className={styles.toolbarHost} aria-label="Editor controls" />
         </>}
         content={
           <LayoutContent role="main" padding={0}>
-            <section className={styles.liveEditor} aria-label="Current document">
+            <section className={styles.liveEditor} aria-label="Current document"
+              data-page-size={pageSetup.size} data-orientation={pageSetup.orientation}>
               <CollabEditor docId={docId} user={user} role={role} onReady={setEditor} onStatus={setStatus}
-                toolbarHost={toolbarHost} onComment={() => { setPanel("Comments"); setFocusComment((n) => n + 1); }}
+                toolbarHost={toolbarHost} presenceHost={presenceHost} onComment={() => { setPanel("Comments"); setFocusComment((n) => n + 1); }}
                 onThread={(id) => { setPanel("Comments"); setThread(id); }} />
             </section>
             <section ref={setPreviewHost} className={styles.previewHost} aria-label="Version preview" />

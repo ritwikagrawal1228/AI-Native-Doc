@@ -28,6 +28,7 @@ interface Props {
   onComment?: () => void;
   onThread?: (id: string) => void;
   toolbarHost?: HTMLElement | null;
+  presenceHost?: HTMLElement | null;
   onReady?: (editor: Editor) => void;
   onStatus?: (status: Status) => void;
 }
@@ -36,7 +37,7 @@ export function CollabEditor(props: Props) {
   return <EditorSession key={JSON.stringify([props.docId, props.user.id])} {...props} />;
 }
 
-function EditorSession({ docId, user, role, onReady, onStatus, onComment, onThread, toolbarHost }: Props) {
+function EditorSession({ docId, user, role, onReady, onStatus, onComment, onThread, toolbarHost, presenceHost }: Props) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [peers, setPeers] = useState<{ clientId: number; name: string; color: string }[]>([]);
   const [serverReadOnly, setServerReadOnly] = useState(false);
@@ -115,28 +116,30 @@ function EditorSession({ docId, user, role, onReady, onStatus, onComment, onThre
   }, [editor, editable]);
   useEffect(() => { if (editor && comments) setCommentThreads(editor, comments.threads); }, [editor, comments]);
 
-  const showPeers = peers.length > 0 && status !== "offline";
-  const ribbon = ((editor && (editable || (role === "commenter" && onComment))) || showPeers) && !denied && (
+  const showPeers = peers.length > 0 && status !== "offline" && !denied;
+  const presence = showPeers && (
+    <Stack direction="horizontal" wrap="wrap" gap={2} className={styles.presence} aria-label="Connected people" role="group">
+      {peers.map(({ clientId, name, color }) => (
+        <Avatar key={clientId} name={name} size="sm" status={
+          <svg aria-hidden="true" viewBox="0 0 10 10" className="size-3">
+            <circle cx="5" cy="5" r="4" fill={/^#[\da-f]{6}$/i.test(color) ? color : "currentColor"} />
+          </svg>
+        } />
+      ))}
+    </Stack>
+  );
+  const ribbon = ((editor && (editable || (role === "commenter" && onComment))) || (showPeers && !presenceHost)) && !denied && (
     <Stack direction="horizontal" vAlign="center" gap={2} className={styles.ribbon}>
           {editable && editor && <EditorToolbar editor={editor} onComment={onComment} />}
           {!editable && role === "commenter" && onComment && editor &&
             <Button label="Comment" aria-label="Comment" size="sm" icon={<MessageSquare size={16} />} variant="ghost" onClick={onComment} />}
-          {showPeers && (
-            <Stack direction="horizontal" wrap="wrap" gap={2} className={styles.presence} aria-label="Connected people" role="group">
-              {peers.map(({ clientId, name, color }) => (
-                <Avatar key={clientId} name={name} size="sm" status={
-                  <svg aria-hidden="true" viewBox="0 0 10 10" className="size-3">
-                    <circle cx="5" cy="5" r="4" fill={/^#[\da-f]{6}$/i.test(color) ? color : "currentColor"} />
-                  </svg>
-                } />
-              ))}
-            </Stack>
-          )}
+          {!presenceHost && presence}
         </Stack>
   );
   return (
     <Stack className={styles.canvas}>
       {toolbarHost ? createPortal(ribbon, toolbarHost) : ribbon}
+      {presenceHost && presence && createPortal(presence, presenceHost)}
       {denied ? <Banner status="error" title="You no longer have access to this document." /> :
         !editable && <Banner status="info" title="Read-only document" />}
       {!denied && !editor && status === "offline" && <Banner status="warning" title="Offline. Waiting to reconnect." />}

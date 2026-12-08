@@ -32,7 +32,7 @@
   flex: 1;
   box-sizing: border-box;
   display: flex;
-  width: min(calc(100% - var(--spacing-10) * 2), 80ch);
+  width: min(calc(100% - var(--spacing-10) * 2), var(--paper-inline, 80ch));
   min-height: 75dvh;
   margin: var(--spacing-8) auto;
   border: var(--border-width) solid var(--color-border);
@@ -40,6 +40,8 @@
   background: var(--color-background-card);
   box-shadow: var(--shadow-low);
 }
+/* Page setup: the paper takes the chosen width and ratio, growing taller only when content overflows. */
+:where([data-page-size]) .sheet { flex: none; min-height: auto; aspect-ratio: var(--paper-ratio); }
 .sheet:focus-within { outline: var(--border-width) solid var(--color-accent); }
 .sheet :global(.tiptap) {
   flex: 1;
@@ -81,4 +83,13 @@
   .group + .group { margin-inline-start: var(--spacing-1); padding-inline-start: var(--spacing-1); }
   .group button { inline-size: var(--spacing-6); block-size: var(--spacing-6); }
   .sheet { width: calc(100% - var(--spacing-3) * 2); margin-block: var(--spacing-3); }
+}
+
+@media print {
+  .canvas { background: none; }
+  .canvas > :not(.sheet) { display: none; }
+  .sheet { width: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none; aspect-ratio: auto; }
+  .sheet:focus-within { outline: none; }
+  .sheet :global(.tiptap) { padding: 0; }
+  .sheet :global(.collaboration-carets__caret) { display: none; }
 }
