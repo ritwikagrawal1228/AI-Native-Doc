@@ -85,7 +85,7 @@ export function AppHeader({ user, children, search }: { user: User; children?: R
         </Link>
         {search}
         <HStack className={styles.account} gap={2} vAlign="center">
-          <Button label="Watch demo" href="/walkthrough.mp4" target="_blank" variant="secondary" icon={<Play size={16} />} />
+          <Button label="Watch demo" href="/walkthrough.mp4" target="_blank" variant="ghost" className={styles.demoButton} icon={<Play size={16} />} />
           <DashboardAccount user={user} />
         </HStack>
       </HStack>

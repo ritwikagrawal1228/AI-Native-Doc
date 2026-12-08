@@ -55,7 +55,7 @@ export function LandingPage() {
 
             <VStack as="section" gap={3} id="walkthrough" aria-labelledby="walkthrough-title">
               <Heading level={2} id="walkthrough-title">Watch the 78-second walkthrough</Heading>
-              <video className={styles.video} src="/walkthrough.mp4" controls preload="metadata" playsInline
+              <video className={styles.video} src="/walkthrough.mp4" poster="/walkthrough-poster.jpg" controls preload="metadata" playsInline
                 aria-label="Walkthrough video of Docs: editing, co-editing, sharing, comments, history and themes" />
             </VStack>
 

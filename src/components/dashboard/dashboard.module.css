@@ -42,6 +42,7 @@
 .searchField input::placeholder { color: color-mix(in srgb, var(--on-bar) 80%, var(--bar)); }
 .account { margin-inline-start: auto; }
 .account .accountButton { color: var(--on-bar); }
+.account .demoButton { color: var(--on-bar); border: var(--border-width) solid color-mix(in srgb, var(--on-bar) 55%, transparent); }
 .account .accountAvatar, .owner :global(.astryx-avatar) {
   background: var(--color-background-blue);
   color: var(--color-text-blue);
