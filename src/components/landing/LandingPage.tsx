@@ -5,6 +5,7 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { HStack, Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
 import { Link } from "@astryxdesign/core/Link";
 import { Heading, Text } from "@astryxdesign/core/Text";
+import { LandingDemos } from "./LandingDemos";
 import styles from "./landing.module.css";
 
 const features = [
@@ -81,6 +82,8 @@ export function LandingPage() {
                 ))}
               </Grid>
             </VStack>
+
+            <LandingDemos />
 
             <VStack as="section" gap={5} className={styles.section}>
               <Heading id="how-it-works" level={2}>How it works</Heading>

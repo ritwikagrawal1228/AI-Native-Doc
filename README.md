@@ -7,13 +7,21 @@ A Google-Docs-style editor where several signed-in people write the same documen
 
 ## Screenshots
 
-| Sign-in | Dashboard (Dark) |
-|---|---|
-| ![Clerk sign-in page with demo accounts](qa/screenshots/17-signed-out.png) | ![Dashboard with Owned by me and Shared with me](qa/screenshots/02-dashboard.png) |
-| **Editor, live co-editing** | **Share dialog (Dark)** |
-| ![Bob sees Alice's edit and caret live, with presence avatars](qa/screenshots/08-bob-live.png) | ![Share dialog with Bob as Can edit](qa/screenshots/04-share.png) |
+Taken on the live build with the demo accounts.
 
-These screenshots come from the QA run (`qa/REPORT.md`) and predate the latest header polish, General access, page setup and comment highlights.
+| Landing | Sign-in |
+|---|---|
+| ![Landing page for signed-out visitors](docs/screenshots/01-landing.png) | ![Sign-in page with the demo accounts](docs/screenshots/02-sign-in.png) |
+| **Dashboard: owned and shared** | **Editor** |
+| ![Dashboard with Owned by me and Shared with me](docs/screenshots/03-dashboard.png) | ![Document editor with headings, a list and formatted text](docs/screenshots/04-editor.png) |
+| **Share: roles and General access** | **Comments with inline highlight** |
+| ![Share dialog with the role picker and General access](docs/screenshots/06-share-dialog.png) | ![Comments panel with a thread and the highlighted text](docs/screenshots/07-comments.png) |
+| **Version history** | **Attachments** |
+| ![History panel with saved versions](docs/screenshots/08-history.png) | ![Attachments dialog with one file](docs/screenshots/09-attachments.png) |
+| **Page setup** | **Dark (true black)** |
+| ![Page setup popover with landscape applied](docs/screenshots/10-page-setup.png) | ![Editor in the Dark theme](docs/screenshots/11-dark.png) |
+| **Sepia** | |
+| ![Editor in the Sepia theme](docs/screenshots/12-sepia.png) | |
 
 ## Features
 
@@ -25,11 +33,11 @@ These screenshots come from the QA run (`qa/REPORT.md`) and predate the latest h
   - Share with a named person as Viewer, Commenter or Editor.
   - General access: anyone with the link can view, comment or edit. Copy link.
 - **Comments**: comment on selected text, reply, resolve. Open threads are highlighted inline in the document.
-- **Version history**: save versions, view a diff, restore. A restore is saved as a new version.
+- **Version history**: save versions, view a diff, restore. A restore is saved as a new version. A version is also saved automatically when an editor leaves the document.
 - **Import and export**:
   - Import `.txt`, `.md` or `.docx` (max 2 MB) as a new document.
   - Import a `.txt`, `.md` or `.docx` file into an existing document at the cursor.
-  - Export to Markdown.
+  - Export to Markdown, or to PDF through the print dialog (Save as PDF).
 - **Attachments**: upload files (max 2 MB) to a document, list, download and remove them.
 - **Page setup and Print**: A4, Letter or Legal, portrait or landscape.
 - **Themes**: Light, Dark and Sepia.
