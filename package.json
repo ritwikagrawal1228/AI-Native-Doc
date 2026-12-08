@@ -12,6 +12,8 @@
   "dependencies": {
     "@astryxdesign/core": "^0.7.20",
     "@astryxdesign/theme-neutral": "^0.7.20",
+    "@clerk/backend": "^3.36.2",
+    "@clerk/nextjs": "^7.12.3",
     "@hocuspocus/provider": "^4.10.0",
     "@hocuspocus/server": "^4.10.0",
     "@hocuspocus/transformer": "^4.10.0",

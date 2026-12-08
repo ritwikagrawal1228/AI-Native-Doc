@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Collaborative Document Editor
 
-## Getting Started
+A web app for writing documents together in real time. Sign up, create a document, share it with other users by role, and edit it at the same time as them. You can see who else is in the document, comment on passages, keep version history, and restore earlier versions.
 
-First, run the development server:
+- Live URL: [FILL: live URL]
+- Video walkthrough: [FILL: video URL]
+
+## Features
+
+- **Auth**: sign up, log in, log out. Sessions last 7 days.
+- **Documents**: create, rename, edit and delete your own documents. See the documents you own and the ones shared with you.
+- **Rich text**: a Tiptap editor with a toolbar.
+- **Real-time co-editing**: several people edit the same document at once. Changes sync live over a WebSocket.
+- **Presence**: avatars show who is in the document now.
+- **Comments**: comment threads on a document, resolve them, delete your own (owners can delete any).
+- **Version history**: named snapshots of a document. Restore any earlier version; the restore is itself saved as a new version.
+- **Sharing with roles**:
+  - **Owner**: full control, including sharing and deleting.
+  - **Editor**: reads and edits the document, comments.
+  - **Commenter**: reads and comments, cannot edit.
+  - **Viewer**: reads only.
+- **Import**: `.txt`, `.md` and `.docx` files up to 2 MB, imported as a new document.
+- **Export**: download a document as Markdown (`.md`). HTML export is also available through the API.
+
+## Demo accounts
+
+| Name | Email | Password |
+|---|---|---|
+| alice | alice@example.com | demo1234 |
+| bob | bob@example.com | demo1234 |
+| carol | carol@example.com | demo1234 |
+
+The accounts are seeded when the app starts.
+
+### Testing sharing with two windows
+
+1. Open the app in one browser window and log in as alice.
+2. Create a document, open it, and click Share.
+3. Share it with `bob@example.com` as Editor.
+4. Open a private (incognito) window, log in as bob, and open the document from the dashboard.
+5. Type in either window. Both windows update, and each shows the other user's presence avatar.
+6. Change bob's role to Viewer or Commenter from alice's Share dialog, then check that bob's editor is read-only.
+
+## Local setup
+
+Requirements: Node 22.
 
 ```bash
+npm install
+cp .env.example .env
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The default `.env` uses a local SQLite file (`DATABASE_URL=file:./local.db`), so no database setup is needed.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tests
 
-## Learn More
+```bash
+npm test
+```
 
-To learn more about Next.js, take a look at the following resources:
+Current result: [FILL: test count] tests passing.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The app runs as one Node service on the Render free tier, using a Turso database (`DATABASE_URL=libsql://...` and `DATABASE_AUTH_TOKEN=...`). The free tier sleeps when idle, so the first load after a quiet period can take up to a minute.
 
-## Deploy on Vercel
+## Supported file types
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Import: `.txt`, `.md`, `.docx`, up to 2 MB.
+Export: Markdown (`.md`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Known limits
+
+- No suggestion mode (tracked changes you can accept or reject).
+- No offline editing. The editor needs a connection.
+- No email invitations. Sharing works only with users who already have an account.
+- Comments are attached to a document, not highlighted inside the text.
