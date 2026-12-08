@@ -45,7 +45,9 @@
   background: transparent; border: 0; border-radius: 0; box-shadow: none;
 }
 .clerkRoot.clerkRoot { width: 100%; max-width: 25rem; }
-.clerkCard.clerkCard { padding: 0; }
+.clerkCard.clerkCard { padding: 0; gap: var(--spacing-4); }
+.clerkMain.clerkMain, .clerkForm.clerkForm { gap: var(--spacing-3); }
+.clerkFooterAction.clerkFooterAction { padding: var(--spacing-1) 0; }
 .clerkFooter.clerkFooter { padding: var(--spacing-3) 0 0; }
 .clerkHeader.clerkHeader { align-items: flex-start; text-align: start; }
 .clerkTitle.clerkTitle {
@@ -53,6 +55,9 @@
   letter-spacing: -.04em; color: var(--color-text-primary);
 }
 .clerkInput.clerkInput, .clerkPrimary.clerkPrimary { min-height: 2.75rem; }
+.clerkInput.clerkInput:not(:focus):not([aria-invalid="true"]) {
+  border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius-inner); box-shadow: none;
+}
 
 .demos {
   box-sizing: border-box; padding: var(--spacing-3);
