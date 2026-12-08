@@ -3,16 +3,19 @@
 The shared Drive folder contains:
 
 - [ ] Source code (this repository, `main` branch)
-- [ ] `README.md`: what the app is, features, demo accounts, local setup, tests, deployment
-- [ ] `ARCHITECTURE.md`: structure, data model, permissions, version history, trade-offs
+- [ ] `README.md`: what the app is, features, demo accounts, local setup, tests, deployment, known limits
+- [ ] `ARCHITECTURE.md`: structure, auth, data model, permissions, version history, trade-offs
 - [ ] `AI_WORKFLOW.md`: tools used, where AI helped, what was changed or rejected, how correctness was verified
 - [ ] `SUBMISSION.md`: this checklist
-- [ ] Live URL, in a text file: [FILL: live URL]
-- [ ] Video URL, in a text file: [FILL: video URL]
+- [ ] `qa/REPORT.md`: the 11-step browser test, with `qa/screenshots/`
+- [ ] `LIVE_URL.txt`: https://ai-native-doc.onrender.com
+- [ ] `VIDEO_URL.txt`: [FILL: video URL]
 - [ ] Seeded accounts (also in README):
 
 | Name | Email | Password |
 |---|---|---|
-| alice | alice@example.com | demo1234 |
-| bob | bob@example.com | demo1234 |
-| carol | carol@example.com | demo1234 |
+| alice | alice+clerk_test@example.com | DocsDemo2026! |
+| bob | bob+clerk_test@example.com | DocsDemo2026! |
+| carol | carol+clerk_test@example.com | DocsDemo2026! |
+
+If Clerk asks for an email code for these addresses, it is `424242`.
