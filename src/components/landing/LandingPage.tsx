@@ -47,7 +47,7 @@ export function LandingPage() {
                 </Text>
               </VStack>
               <HStack gap={3} hAlign="center" wrap="wrap">
-                <Button label="Start writing" href="/signup" variant="primary" />
+                <Button label="Try the demo" href="/login" variant="primary" />
                 <Button label="See how it works" href="#how-it-works" />
               </HStack>
             </VStack>

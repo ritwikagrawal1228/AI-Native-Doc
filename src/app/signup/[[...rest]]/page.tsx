@@ -3,7 +3,7 @@ import { AuthFrame, authAppearance } from "@/app/login/AuthFrame";
 
 export default function SignupPage() {
   return (
-    <AuthFrame>
+    <AuthFrame isSignup>
       <SignUp appearance={authAppearance} routing="path" path="/signup" />
     </AuthFrame>
   );

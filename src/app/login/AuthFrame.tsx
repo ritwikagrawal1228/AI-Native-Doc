@@ -1,6 +1,7 @@
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Suspense, type ReactNode } from "react";
+import { Link } from "@astryxdesign/core/Link";
 import { DemoAccounts, FeatureShowcase } from "@/components/auth/AuthFeatures";
 import styles from "@/components/auth/auth.module.css";
 
@@ -33,7 +34,7 @@ export const authAppearance = {
   },
 };
 
-export function AuthFrame({ children }: { children: ReactNode }) {
+export function AuthFrame({ children, isSignup = false }: { children: ReactNode; isSignup?: boolean }) {
   return (
     <main className={styles.frame}>
       <FeatureShowcase />
@@ -41,7 +42,9 @@ export function AuthFrame({ children }: { children: ReactNode }) {
         <Suspense fallback={<Text role="status">Loading account form…</Text>}>
           {children}
         </Suspense>
-        <DemoAccounts />
+        {isSignup
+          ? <Text>Trying the demo? The demo accounts already exist, so <Link href="/login" hasUnderline>sign in</Link> with one of them instead of signing up.</Text>
+          : <DemoAccounts />}
       </VStack>
     </main>
   );

@@ -55,6 +55,11 @@
   letter-spacing: -.04em; color: var(--color-text-primary);
 }
 .clerkInput.clerkInput, .clerkPrimary.clerkPrimary { min-height: 2.75rem; }
+.clerkInput.clerkInput { border-radius: var(--radius-inner); }
+.clerkInput.clerkInput:focus:not([aria-invalid="true"]) {
+  border: var(--border-width) solid var(--focus-outline-color); outline: none;
+  box-shadow: 0 0 0 calc(var(--border-width) * 2) color-mix(in srgb, var(--focus-outline-color) 30%, transparent);
+}
 .clerkInput.clerkInput:not(:focus):not([aria-invalid="true"]) {
   border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius-inner); box-shadow: none;
 }
