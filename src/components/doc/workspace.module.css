@@ -1,0 +1,12 @@
+.workspace.workspace { height: 100dvh; min-height: 0; }
+.workspace header { border-block-end: var(--border-width) solid var(--color-border); background: var(--color-background-card); }
+.headerRow { flex: 1; min-width: 0; }
+.title.title:not(:focus-within):not(:hover) { background: transparent; box-shadow: none; border-color: transparent; }
+.title input { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+.actions { margin-inline-start: auto; }
+.actions button[aria-pressed="true"] { background: var(--color-background-muted); color: var(--color-text-primary); }
+@media (max-width: 48rem) {
+  .headerRow { width: 100%; }
+  .actions { width: 100%; margin-inline-start: 0; }
+  .workspace :global(.astryx-layout-panel) { max-height: 45dvh; }
+}
