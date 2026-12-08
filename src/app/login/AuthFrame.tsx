@@ -1,4 +1,5 @@
 import { Center } from "@astryxdesign/core/Center";
+import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Suspense, type ReactNode } from "react";
@@ -32,7 +33,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
     <Center role="main" minHeight="100dvh" className={styles.page}>
       <section className={styles.frame} aria-label="Docs account">
         <VStack className={styles.authSide}>
-          <a href="/" className={styles.wordmark}>Docs</a>
+          <Link href="/" color="primary" className={styles.wordmark}>Docs</Link>
           <Suspense fallback={<Text role="status">Loading account form…</Text>}>
             {children}
           </Suspense>
