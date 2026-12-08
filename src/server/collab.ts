@@ -55,8 +55,8 @@ export async function loadDocument(data: { documentName: string; document: Y.Doc
   if (!row) throw new Error(`document ${data.documentName} not found`);
   if (row.ydoc) {
     Y.applyUpdate(data.document, new Uint8Array(row.ydoc));
-  } else if (row.content) {
-    Y.applyUpdate(data.document, Y.encodeStateAsUpdate(htmlToYdoc(row.content)));
+  } else {
+    Y.applyUpdate(data.document, Y.encodeStateAsUpdate(htmlToYdoc(row.content || "<p></p>")));
   }
   return data.document;
 }

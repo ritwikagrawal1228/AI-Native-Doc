@@ -91,3 +91,13 @@ test("load seeds from content, store writes ydoc and sanitized HTML back", async
   await loadDocument({ documentName: DOC_ID, document: reloaded });
   expect(ydocToHtml(reloaded)).toBe(`${HTML}<p>added</p>`);
 });
+
+test("an unseeded empty document loads with exactly one paragraph", async () => {
+  const db = await getDb();
+  await db.insert(schema.documents).values({ id: "doc-empty", title: "E", content: "", ownerId: "alice", createdAt: 1, updatedAt: 1 });
+  const doc = new Y.Doc();
+  await loadDocument({ documentName: "doc-empty", document: doc });
+  const fragment = doc.getXmlFragment("default");
+  expect(fragment.length).toBe(1);
+  expect((fragment.get(0) as Y.XmlElement).nodeName).toBe("paragraph");
+});
