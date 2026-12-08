@@ -32,3 +32,10 @@ html[data-docs-mode="dark"],
 html[data-docs-mode="dark"] [data-astryx-theme="docs"] {
   color-scheme: dark;
 }
+
+html[data-switching-theme],
+html[data-switching-theme] *,
+html[data-switching-theme] *::before,
+html[data-switching-theme] *::after {
+  transition: none !important;
+}
