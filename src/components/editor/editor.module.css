@@ -68,8 +68,9 @@
 
 @media (max-width: 48rem) {
   .ribbon { padding: var(--spacing-1) var(--spacing-2); }
+  .ribbon :global(.astryx-section) { padding: 0; }
   .group { gap: 0; }
   .group + .group { margin-inline-start: var(--spacing-1); padding-inline-start: var(--spacing-1); }
-  .group button { inline-size: var(--spacing-7, 1.75rem); block-size: var(--spacing-8); }
+  .group button { inline-size: var(--spacing-6); block-size: var(--spacing-6); }
   .sheet { width: calc(100% - var(--spacing-3) * 2); margin-block: var(--spacing-3); }
 }

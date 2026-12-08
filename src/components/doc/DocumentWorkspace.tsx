@@ -98,10 +98,10 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
               <Token label={roleLabels[role]} />
               <output aria-label="Document save status"><Text type="supporting">{statusLabels[status]}</Text></output>
               <HStack gap={1} wrap="wrap" align="center" className={styles.actions}>
-                {role === "owner" && <Button label="Share" variant="secondary" size="md" onClick={() => setSharing(true)} />}
-                <Button label="Export Markdown" variant="secondary" size="md" href={`${docPath}/export?format=md`} />
+                {role === "owner" && <Button label="Share" variant="secondary" size={isMobile ? "sm" : "md"} onClick={() => setSharing(true)} />}
+                <Button label="Export Markdown" variant="secondary" size={isMobile ? "sm" : "md"} href={`${docPath}/export?format=md`} />
                 {(["Comments", "History"] as const).map((name) => (
-                  <ToggleButton key={name} label={name} size="md" isPressed={panel === name}
+                  <ToggleButton key={name} label={name} size={isMobile ? "sm" : "md"} isPressed={panel === name}
                     onPressedChange={() => setPanel(panel === name ? null : name)} />
                 ))}
               </HStack>
