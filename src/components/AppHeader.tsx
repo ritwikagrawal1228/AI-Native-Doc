@@ -30,7 +30,10 @@ export function DashboardAccount({ user }: { user: User }) {
         }} />
         <Button label="Sign out" variant="ghost" clickAction={async () => {
           try {
-            await clerk.signOut({ redirectUrl: "/login" });
+            // Hard navigation: Clerk's own client-side redirect could hang on the document page.
+            const toLogin = () => window.location.assign("/login");
+            await Promise.race([clerk.signOut(toLogin), new Promise((resolve) => setTimeout(resolve, 4000))]);
+            toLogin();
           } catch {
             setError("Sign out failed. Please try again.");
           }
@@ -57,6 +60,7 @@ export function AppHeader({ user, children, search }: { user: User; children?: R
         </Link>
         {search}
         <HStack className={styles.account} gap={2} vAlign="center">
+          <Button label="Watch demo" href="/walkthrough.mp4" target="_blank" variant="ghost" />
           <DashboardAccount user={user} />
         </HStack>
       </HStack>
@@ -71,6 +75,7 @@ export function AppHeader({ user, children, search }: { user: User; children?: R
         </HStack>
       )}
       <HStack gap={2} vAlign="center">
+        <Button label="Watch demo" href="/walkthrough.mp4" target="_blank" variant="ghost" />
         <Text type="label">{user.name}</Text>
         <ThemeSwitcher />
         <Suspense><UserButton /></Suspense>

@@ -30,6 +30,7 @@ export function LandingPage() {
           <HStack as="header" hAlign="between" vAlign="center">
             <Link href="/" type="large" weight="semibold" color="primary">Docs</Link>
             <HStack as="nav" gap={2} aria-label="Account">
+              <Button label="Watch demo" href="/walkthrough.mp4" target="_blank" variant="ghost" />
               <Button label="Sign in" href="/login" variant="ghost" />
               <Button label="Get started" href="/signup" variant="primary" />
             </HStack>
