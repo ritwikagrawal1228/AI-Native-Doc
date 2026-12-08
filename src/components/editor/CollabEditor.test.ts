@@ -1,14 +1,30 @@
 // @vitest-environment happy-dom
+import type { Socket } from "node:net";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { Server } from "@hocuspocus/server";
 import type { Editor } from "@tiptap/react";
 import type { Window as TestWindow } from "happy-dom";
 import { expect, test, vi } from "vitest";
+import { applyUpdate, encodeStateAsUpdate, XmlElement } from "yjs";
 import { CollabEditor } from "./CollabEditor";
 
 test("a reader sees edits and presence over the socket without editing controls", async () => {
-  const server = new Server({ address: "127.0.0.1", port: 0, quiet: true });
+  let readOnly = false;
+  let saved: Uint8Array | undefined;
+  const server = new Server({
+    address: "127.0.0.1", port: 0, quiet: true,
+    onAuthenticate: async ({ connectionConfig }) => { connectionConfig.readOnly = readOnly; },
+    onLoadDocument: async ({ document }) => {
+      if (saved) applyUpdate(document, saved);
+      else document.getXmlFragment("default").insert(0, [new XmlElement("paragraph")]);
+    },
+    onStoreDocument: async ({ document }) => {
+      saved = encodeStateAsUpdate(document);
+    },
+  });
+  const sockets: Socket[] = [];
+  server.httpServer.on("connection", (socket) => sockets.push(socket));
   await server.listen();
   (window as unknown as TestWindow).happyDOM.setURL(`http://127.0.0.1:${server.address.port}/docs/shared`);
   const writerHost = document.body.appendChild(document.createElement("section"));
@@ -36,6 +52,7 @@ test("a reader sees edits and presence over the socket without editing controls"
     expect(readerHost.querySelector('[role="toolbar"]')).toBeNull();
     expect(readers[0].isEditable).toBe(false);
     await vi.waitFor(() => expect(writerHost.querySelectorAll('[aria-label="Connected people"] svg circle')).toHaveLength(2));
+    expect(writerHost.querySelector('[role="img"][aria-label="Bob"]')).toBeTruthy();
     const bold = writerHost.querySelector<HTMLButtonElement>('button[aria-label="Bold"]')!;
     bold.click();
     writers[0].commands.insertContent("Shared words");
@@ -50,6 +67,14 @@ test("a reader sees edits and presence over the socket without editing controls"
     await vi.waitFor(() => expect(readers[0].getText()).toBe(""));
     writerHost.querySelector<HTMLButtonElement>('button[aria-label="Redo"]')!.click();
     await vi.waitFor(() => expect(readers[0].getText()).toBe("Shared words"));
+    readOnly = true;
+    for (const socket of sockets) socket.destroy();
+    await vi.waitFor(() => expect(status).toHaveBeenCalledWith("offline"));
+    await vi.waitFor(() => {
+      expect(status).toHaveBeenLastCalledWith("saved");
+      expect(writers[0].isEditable).toBe(false);
+      expect(writerHost.querySelector('[role="toolbar"]')).toBeNull();
+    }, { timeout: 5000 });
   } finally {
     writer.unmount();
     reader.unmount();
@@ -57,4 +82,7 @@ test("a reader sees edits and presence over the socket without editing controls"
     writerHost.remove();
     readerHost.remove();
   }
+  expect(writers[0].isDestroyed).toBe(true);
+  expect(readers[0].isDestroyed).toBe(true);
+  expect(server.hocuspocus.getConnectionsCount()).toBe(0);
 });

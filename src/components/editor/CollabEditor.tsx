@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Stack } from "@astryxdesign/core/Stack";
-import { HocuspocusProvider, WebSocketStatus, type StatesArray } from "@hocuspocus/provider";
+import { HocuspocusProvider, WebSocketStatus } from "@hocuspocus/provider";
 import Collaboration from "@tiptap/extension-collaboration";
 import CollaborationCaret from "@tiptap/extension-collaboration-caret";
 import Underline from "@tiptap/extension-underline";
@@ -54,6 +54,7 @@ function EditorSession({ docId, user, role, onReady, onStatus }: Props) {
       url: `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${COLLAB_PATH}`,
       name: docId,
       onStatus: ({ status }) => report(status === WebSocketStatus.Disconnected ? "offline" : "connecting"),
+      onClose: () => report("offline"),
       onAuthenticationFailed: () => {
         setDenied(true);
         report("offline");
@@ -83,7 +84,7 @@ function EditorSession({ docId, user, role, onReady, onStatus }: Props) {
       onUnsyncedChanges: ({ number }) => {
         if (provider.synced && provider.isAuthenticated) report(number ? "saving" : "saved");
       },
-      onAwarenessChange: ({ states }: { states: StatesArray }) => {
+      onAwarenessChange: ({ states }) => {
         if (!active) return;
         setPeers(states.flatMap(({ clientId, user }) => typeof user?.name === "string" && typeof user.color === "string"
           ? [{ clientId, name: user.name, color: user.color }] : []));
@@ -124,10 +125,10 @@ function EditorSession({ docId, user, role, onReady, onStatus }: Props) {
           "[&_.tiptap]:min-h-96 [&_.tiptap]:p-5 sm:[&_.tiptap]:p-10 [&_.tiptap]:leading-7 [&_.tiptap]:wrap-break-word",
           "[&_p+p]:mt-3 [&_h1]:mt-5 [&_h1]:text-3xl [&_h2]:mt-4 [&_h2]:text-2xl [&_h3]:mt-3 [&_h3]:text-xl",
           "[&_h1]:font-bold [&_h2]:font-semibold [&_h3]:font-semibold [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6",
-          "[&_.collaboration-carets__caret]:relative [&_.collaboration-carets__caret]:border-l-2 [&_.collaboration-carets__caret]:pointer-events-none",
-          "[&_.collaboration-carets__label]:absolute [&_.collaboration-carets__label]:bottom-full [&_.collaboration-carets__label]:left-0",
-          "[&_.collaboration-carets__label]:rounded-t [&_.collaboration-carets__label]:px-1 [&_.collaboration-carets__label]:whitespace-nowrap",
-          "[&_.collaboration-carets__label]:text-xs [&_.collaboration-carets__label]:text-white [&_.collaboration-carets__label]:select-none",
+          "[&_.tiptap_[class$=caret]]:relative [&_.tiptap_[class$=caret]]:border-l-2 [&_.tiptap_[class$=caret]]:pointer-events-none",
+          "[&_.tiptap_[class$=label]]:absolute [&_.tiptap_[class$=label]]:bottom-full [&_.tiptap_[class$=label]]:left-0",
+          "[&_.tiptap_[class$=label]]:rounded-t [&_.tiptap_[class$=label]]:px-1 [&_.tiptap_[class$=label]]:whitespace-nowrap",
+          "[&_.tiptap_[class$=label]]:text-xs [&_.tiptap_[class$=label]]:text-white [&_.tiptap_[class$=label]]:select-none",
         ].join(" ")} />
       )}
     </Stack>
