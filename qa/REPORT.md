@@ -1,6 +1,6 @@
 1. PASS — Alice signed in; dashboard displayed Owned by me and Shared with me. Screenshot: 02-dashboard.png.
 2. PASS — Created and renamed QA collaboration test; bold, italic, underline, H1, H2 and both list types remained visible after reload. Screenshot: 03-reloaded.png.
-3. FAIL — Repeated clicks on Upload did not open a file picker in native Chrome; Markdown import and PDF error could not be tested. Screenshot: 18-upload.png.
+3. PASS — On retest, clicking the visible Upload text opened the chooser; Markdown imported as an editable heading and list, and the PDF produced “not an accepted file type.” Earlier clicks targeted the hidden button; the initial FAIL was incorrect. Screenshots: 21-import.png, 22-pdf-error.png.
 4. PASS — Shared as Can edit; Bob's separate incognito dashboard showed the document and role, and he opened it. Screenshots: 04-share.png, 05-bob-dashboard.png, 06-bob-editor.png.
 5. PASS — Alice's LIVE-ALICE appeared in Bob's open editor without reload; Bob's avatar appeared for Alice. Screenshots: 07-alice-live.png, 08-bob-live.png.
 6. PASS — Viewer reload showed Read-only document and typing did not change content; commenter reload also blocked typing and allowed a comment. Screenshots: 09-viewer.png, 10-commenter.png.
