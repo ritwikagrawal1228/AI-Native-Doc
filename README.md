@@ -1,27 +1,50 @@
-# Collaborative Document Editor
+# AI-Native-Doc
 
-A web app for writing documents together in real time. Sign up, create a document, share it with other users by role, and edit it at the same time as them. You can see who else is in the document, comment on passages, keep version history, and restore earlier versions.
+A Google-Docs-style editor where several signed-in people write the same document in real time.
 
-- Live URL: https://ai-native-doc.onrender.com (free hosting: the first load after a quiet period can take up to a minute)
+- Live: https://ai-native-doc.onrender.com (free Render tier: the first load after a quiet period can take up to a minute)
 - Video walkthrough: [FILL: video URL]
+
+## Screenshots
+
+| Sign-in | Dashboard (Dark) |
+|---|---|
+| ![Clerk sign-in page with demo accounts](qa/screenshots/17-signed-out.png) | ![Dashboard with Owned by me and Shared with me](qa/screenshots/02-dashboard.png) |
+| **Editor, live co-editing** | **Share dialog (Dark)** |
+| ![Bob sees Alice's edit and caret live, with presence avatars](qa/screenshots/08-bob-live.png) | ![Share dialog with Bob as Can edit](qa/screenshots/04-share.png) |
+
+These screenshots come from the QA run (`qa/REPORT.md`) and predate the latest header polish, General access, page setup and comment highlights.
 
 ## Features
 
-- **Auth**: hosted sign-in and sign-up through Clerk. Signed-out visitors see a public landing page; visiting a document while signed out redirects to sign-in.
-- **Documents**: create, rename, edit and persist documents. See the documents you own and the ones shared with you on the dashboard.
-- **Rich text**: bold, italic, underline, headings and lists, with a toolbar.
-- **Real-time co-editing**: several people edit the same document at once. Changes sync live over a WebSocket.
-- **Presence**: avatars show who is in the document now.
-- **Comments**: comment on a selected passage, reply, and resolve. Comments are stored with the quoted text.
-- **Version history**: save versions, view the diff against an earlier version, and restore one. A restore is saved as a new version.
-- **Sharing with roles**:
-  - **Owner**: full control, including sharing.
-  - **Editor**: reads and edits the document, comments.
-  - **Commenter**: reads and comments, cannot edit.
-  - **Viewer**: reads only.
-- **Import**: `.txt`, `.md` and `.docx` files up to 2 MB, imported as a new document.
-- **Export**: download a document as Markdown (`.md`).
-- **Themes**: Light, Dark (pure black background) and Sepia.
+- **Auth**: Clerk sign-in and sign-up, with seeded demo accounts. Signed-out visits to a document redirect to sign-in.
+- **Documents**: every document has an owner. The dashboard separates "Owned by me" from "Shared with me".
+- **Rich text**: bold, italic, underline, headings, bullet and numbered lists, undo and redo.
+- **Real-time co-editing**: live cursors with names, and presence avatars of who is in the document.
+- **Sharing**:
+  - Share with a named person as Viewer, Commenter or Editor.
+  - General access: anyone with the link can view, comment or edit. Copy link.
+- **Comments**: comment on selected text, reply, resolve. Open threads are highlighted inline in the document.
+- **Version history**: save versions, view a diff, restore. A restore is saved as a new version.
+- **Import and export**:
+  - Import `.txt`, `.md` or `.docx` (max 2 MB) as a new document.
+  - Import a `.txt`, `.md` or `.docx` file into an existing document at the cursor.
+  - Export to Markdown.
+- **Attachments**: upload files (max 2 MB) to a document, list, download and remove them.
+- **Page setup and Print**: A4, Letter or Legal, portrait or landscape.
+- **Themes**: Light, Dark and Sepia.
+
+## Architecture note: what was prioritized and why
+
+Stack: Next.js 16 with a custom `server.ts`, Tiptap 3 on Yjs over Hocuspocus, Clerk, Drizzle on libSQL (Turso in production), Astryx UI, one Docker service on Render.
+
+1. **Correct real-time co-editing.** Each document is a Yjs CRDT synced over a WebSocket server (`/collab`) in the same Node process as Next.js. Conflict-free collaboration is the core of the product and the hardest part to retrofit.
+2. **One permission gate.** `getDocRole()` and `can()` in `src/lib/access.ts` are used by every API route and by the WebSocket server (owner and editor read-write, commenter and viewer read-only). Sharing must be enforced in one place so no path disagrees.
+3. **Clerk for auth** instead of hand-written password code. Auth is security-critical and not the differentiator; the app stores no passwords.
+4. **libSQL with a local file fallback.** Without `DATABASE_URL` it uses `file:./local.db`, so it runs locally with no database setup; production points the same code at Turso.
+5. **Tests next to each module** (`*.test.ts` beside the code they cover).
+
+Deliberately cut or simplified to fit the time box: the items under Known limits. Details in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Demo accounts
 
@@ -33,62 +56,111 @@ A web app for writing documents together in real time. Sign up, create a documen
 
 If Clerk asks for an email code for these test addresses, the code is `424242`.
 
-### Testing sharing
+### Try sharing in two windows
 
-Use two browser windows: one normal window and one private (incognito) window.
-
-1. In the normal window, sign in as alice, create a document, and open Share.
+1. Normal window: sign in as alice, create a document, open Share.
 2. Share it with `bob+clerk_test@example.com` as Editor.
-3. In the private window, sign in as bob. The document appears under Shared with me.
-4. Type in either window. Both update, and each shows the other user's presence avatar.
-5. Change bob's role to Viewer or Commenter from alice's Share dialog. Bob's editor becomes read-only.
+3. Private (incognito) window: sign in as bob. The document is under "Shared with me"; open it.
+4. Type in either window. Both update live, with the other person's cursor and avatar. Change bob to Viewer and his editor becomes read-only.
 
-## Local setup
+## Run locally (one command)
 
-Requirements: Node 22, and a free Clerk application (dashboard.clerk.com).
-
-```bash
-npm install
-cp .env.example .env.local
-```
-
-Edit `.env.local` and set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` from your Clerk application's API keys. Then:
+Prerequisites: Node 22 (the Dockerfile uses `node:22-slim`) and npm, plus a free Clerk application.
 
 ```bash
-npx tsx scripts/seed-clerk.ts   # creates the demo users in Clerk; safe to run again
-npm run dev
+npm run local
 ```
 
-Open http://localhost:3000.
+This runs `scripts/local.mjs`, which:
 
-By default the database is a local SQLite file (`DATABASE_URL=file:./local.db`), so no database setup is needed.
+1. runs `npm install` if `node_modules` is missing,
+2. copies `.env.example` to `.env.local` if `.env.local` is missing,
+3. starts the dev server (`npm run dev`, which runs `server.ts`: Next.js plus the WebSocket server).
 
-## Tests
+It serves http://localhost:3000 (set `PORT` to change it).
+
+On first run, stop the server, then fill in two values in `.env.local` from your Clerk dashboard (https://dashboard.clerk.com, your application, API keys):
+
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+- `CLERK_SECRET_KEY`
+
+Run `npm run local` again. To create the demo accounts in your own Clerk application (safe to run again):
 
 ```bash
-npm test
+npx tsx scripts/seed-clerk.ts
 ```
 
-Current result: 101 automated tests in 14 files, all passing (vitest).
+Database: `.env.example` sets `DATABASE_URL=file:./local.db`. If `DATABASE_URL` is unset the code falls back to the same `file:./local.db`. Tables are created on startup, so no database setup is needed.
 
-## Deployment
+## Deploy to the cloud (one click)
 
-The app runs as one Node service on Render's free tier, with a Turso database (`DATABASE_URL=libsql://...` and `DATABASE_AUTH_TOKEN=...`). The free tier sleeps when idle, so the first load after a quiet period can take up to a minute.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ritwikagrawal1228/AI-Native-Doc)
 
-Auth runs on a Clerk development instance, which shows a development badge.
+The button reads `render.yaml`: one free Docker web service built from the `Dockerfile`, health check `/login`. Render asks for:
 
-## Supported file types
+- `DATABASE_URL`: a Turso URL (`libsql://...`). The service has no durable disk, so use Turso rather than a file.
+- `DATABASE_AUTH_TOKEN`: the Turso token.
 
-Import: `.txt`, `.md`, `.docx`, up to 2 MB. Other types are rejected with "not an accepted file type".
-Export: Markdown (`.md`).
+`render.yaml` does not list the Clerk keys. Add `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_SIGN_IN_URL=/login` and `NEXT_PUBLIC_CLERK_SIGN_UP_URL=/signup` in the service's Environment settings. The publishable key is read by `next build` inside the Docker build, so set it before the first build.
+
+After the first setup every deploy is:
+
+```bash
+git push origin main
+```
+
+Auto-deploy is on, so Render rebuilds on each push to `main`.
+
+Alternative with Docker on any host:
+
+```bash
+docker build -t ai-native-doc .
+docker run -p 3000:3000 --env-file .env.local ai-native-doc
+```
+
+## Tests and checks
+
+```bash
+npm test             # vitest
+npx tsc --noEmit     # type check
+npm run build        # production build
+```
+
+Current result: 123.
+
+### One meaningful test, explained
+
+`src/components/editor/CollabEditor.test.ts` starts a real Hocuspocus WebSocket server and renders two real `CollabEditor` clients: Alice as owner and Bob as viewer. It asserts that Bob sees "Read-only document" with no toolbar and cannot edit, that Alice sees Bob's presence avatar, that Alice's bold text reaches Bob with her named caret, and that undo and redo sync. It then flips the server to read-only and drops the sockets; Alice reconnects as read-only. It matters because it runs the actual sync and permission path, not a mock.
+
+```bash
+npx vitest run src/components/editor/CollabEditor.test.ts
+```
+
+Second most important: `src/lib/docs.test.ts` checks every role (owner, editor, commenter, viewer, stranger) against each document action, plus link access.
+
+## Project structure
+
+```
+server.ts              Next.js + WebSocket collab server in one process
+src/app/               pages and /api route handlers
+src/components/        editor, sharing, comments, history UI
+src/lib/               access control, docs, auth, db (Drizzle schema)
+src/server/            collab (Hocuspocus) server
+scripts/               seed-clerk.ts, local.mjs
+qa/                    browser QA report and screenshots
+Dockerfile, render.yaml
+```
+
+More: [ARCHITECTURE.md](ARCHITECTURE.md), [AI_WORKFLOW.md](AI_WORKFLOW.md), [SUBMISSION.md](SUBMISSION.md).
 
 ## Known limits
 
-- Clerk development instance (shows a development badge).
+- Link visitors must be signed in.
+- Documents opened only through a link do not appear under "Shared with me".
+- A comment highlight follows the quoted text and is lost if that text is edited.
+- Page setup is remembered per browser, not per document.
+- Attachments are stored in the database, with a 2 MB cap.
+- Clerk runs on a development instance (shows a development badge).
 - Free hosting sleeps when idle.
-- Comments are stored as quoted text. They are not highlighted inside the document.
-- Version restore is applied by the client that restores it and synced to the other editors.
-- No offline editing.
-- No suggestion mode (tracked changes you can accept or reject).
-- No email invitations. Sharing works with users who have an account.
-- Mobile layout is rough: at 390px width the editor toolbar labels run together and the dashboard Delete control sits at the edge.
+- No offline editing, suggestion mode or email invitations.
+- Mobile layout is rough at 390px width.

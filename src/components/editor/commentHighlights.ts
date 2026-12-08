@@ -57,9 +57,10 @@ export const CommentHighlights = Extension.create<{ onSelect?: (id: string) => v
       },
       props: {
         decorations: (state) => key.getState(state)?.decorations,
-        handleClick(_, __, event) {
-          const id = (event.target as HTMLElement | null)?.closest?.<HTMLElement>("[data-comment-thread]")?.dataset.commentThread;
-          if (id) onSelect?.(id);
+        handleClick(view, pos) {
+          // By document position, not event target: a click can land on a text node or a nested mark.
+          const hit = commentRanges(view.state.doc, key.getState(view.state)?.threads ?? []).find((r) => pos >= r.from && pos <= r.to);
+          if (hit) onSelect?.(hit.id);
           return false;
         },
       },

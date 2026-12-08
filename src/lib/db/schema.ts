@@ -64,3 +64,19 @@ export const comments = sqliteTable("comments", {
   resolved: integer("resolved", { mode: "boolean" }).notNull().default(false),
   createdAt: integer("created_at").notNull(),
 });
+
+// ponytail: attachment bytes live in the database, 2 MB cap; move to object storage if files get bigger
+export const attachments = sqliteTable("attachments", {
+  id: text("id").primaryKey(),
+  docId: text("doc_id")
+    .notNull()
+    .references(() => documents.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  mime: text("mime").notNull(),
+  size: integer("size").notNull(),
+  data: blob("data", { mode: "buffer" }).notNull(),
+  uploaderId: text("uploader_id")
+    .notNull()
+    .references(() => users.id),
+  createdAt: integer("created_at").notNull(),
+});

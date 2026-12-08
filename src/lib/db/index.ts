@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS documents (id TEXT PRIMARY KEY, title TEXT NOT NULL, 
 CREATE TABLE IF NOT EXISTS shares (doc_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, role TEXT NOT NULL, PRIMARY KEY (doc_id, user_id));
 CREATE TABLE IF NOT EXISTS versions (id TEXT PRIMARY KEY, doc_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE, parent_id TEXT, hash TEXT NOT NULL, title TEXT NOT NULL, content TEXT NOT NULL, message TEXT NOT NULL DEFAULT '', author_id TEXT NOT NULL REFERENCES users(id), created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, doc_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE, parent_id TEXT, author_id TEXT NOT NULL REFERENCES users(id), body TEXT NOT NULL, quote TEXT, resolved INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS attachments (id TEXT PRIMARY KEY, doc_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE, name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL, data BLOB NOT NULL, uploader_id TEXT NOT NULL REFERENCES users(id), created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS attachments_doc ON attachments(doc_id, created_at);
 CREATE INDEX IF NOT EXISTS versions_doc ON versions(doc_id, created_at);
 CREATE INDEX IF NOT EXISTS comments_doc ON comments(doc_id, created_at);
 `;

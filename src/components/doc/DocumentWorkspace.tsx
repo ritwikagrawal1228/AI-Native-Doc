@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Editor } from "@tiptap/react";
 import { Button } from "@astryxdesign/core/Button";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { HStack, Layout, LayoutContent, LayoutPanel, VStack } from "@astryxdesign/core/Layout";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { ArrowLeft, Download, FileCog, History, MessageSquare, Printer, UserPlus, X } from "lucide-react";
+import { ArrowLeft, Download, FileCog, FileText, FileUp, History, MessageSquare, Paperclip, Printer, UserPlus, X } from "lucide-react";
+import AttachmentsDialog from "@/components/panels/AttachmentsDialog";
 import { Popover } from "@astryxdesign/core/Popover";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -19,7 +20,7 @@ import CommentsPanel from "@/components/panels/CommentsPanel";
 import HistoryPanel from "@/components/panels/HistoryPanel";
 import ShareDialog from "@/components/panels/ShareDialog";
 import { api } from "@/lib/client";
-import type { Doc, Role, User } from "@/lib/types";
+import { IMPORT_EXTENSIONS, type Doc, type Role, type User } from "@/lib/types";
 import { defaultPageSetup, loadPageSetup, orientations, pageRule, pageSizes, savePageSetup, type PageSetup } from "./pageSetup";
 
 const roleLabels = { owner: "Owner", editor: "Can edit", commenter: "Can comment", viewer: "View only" };
@@ -40,6 +41,7 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [status, setStatus] = useState<keyof typeof statusLabels>("connecting");
   const [sharing, setSharing] = useState(false);
+  const [attaching, setAttaching] = useState(false);
   const [toolbarHost, setToolbarHost] = useState<HTMLElement | null>(null);
   const [previewHost, setPreviewHost] = useState<HTMLElement | null>(null);
   const [focusComment, setFocusComment] = useState(0);
@@ -47,6 +49,8 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
   const [panel, setPanel] = useState<"Comments" | "History" | null>(null);
   const [presenceHost, setPresenceHost] = useState<HTMLElement | null>(null);
   const [pageSetup, setPageSetup] = useState(defaultPageSetup);
+  const [importNote, setImportNote] = useState("");
+  const importInput = useRef<HTMLInputElement>(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
   const editable = role === "owner" || role === "editor";
   const docPath = `/api/docs/${encodeURIComponent(docId)}`;
@@ -57,6 +61,19 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
   function changePageSetup(next: PageSetup) {
     setPageSetup(next);
     savePageSetup(docId, next);
+  }
+
+  async function importFile(file: File | undefined) {
+    if (!file || !editor) return;
+    const body = new FormData();
+    body.append("file", file);
+    try {
+      const { html } = await api<{ html: string }>(`${docPath}/import`, { method: "POST", body });
+      editor.chain().focus().insertContent(html).run();
+      setImportNote(`Imported ${file.name}`);
+    } catch (cause) {
+      setImportNote(cause instanceof Error ? cause.message : "Could not import the file.");
+    }
   }
 
   async function rename(event: FormEvent<HTMLFormElement>) {
@@ -128,6 +145,17 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
                 isIconOnly={isMobile} tooltip={isMobile ? "Share" : undefined} onClick={() => setSharing(true)} />}
               <Button label="Export" variant="secondary" icon={<Download size={16} />} size={size} isIconOnly={isMobile}
                 tooltip="Export Markdown" href={`${docPath}/export?format=md`} />
+              <Button label="Export PDF" variant="secondary" icon={<FileText size={16} />} size={size} isIconOnly
+                tooltip="Export PDF: choose Save as PDF in the print dialog" onClick={() => window.print()} />
+              {editable && <Button label="Import" variant="secondary" icon={<FileUp size={16} />} size={size} isIconOnly
+                tooltip="Import .txt, .md or .docx (max 2 MB) at the cursor" isDisabled={!editor} onClick={() => importInput.current?.click()} />}
+              <input ref={importInput} type="file" hidden accept={IMPORT_EXTENSIONS.join(",")} onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                void importFile(file);
+              }} />
+              {importNote && <output aria-live="polite"><Text type="supporting">{importNote}</Text></output>}
+              <Button label="Attachments" variant="secondary" icon={<Paperclip size={16} />} size={size} isIconOnly tooltip="Attachments" onClick={() => setAttaching(true)} />
               {([["Comments", MessageSquare], ["History", History]] as const).map(([name, Icon]) => (
                 <ToggleButton key={name} label={name} icon={<Icon size={16} />} size={size} isIconOnly={isMobile}
                   isPressed={panel === name} onPressedChange={() => setPanel(panel === name ? null : name)} />
@@ -174,6 +202,7 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
         end={isMobile ? undefined : sidePanel}
         footer={isMobile ? sidePanel : undefined}
       />
+      <AttachmentsDialog docId={docId} role={role} isOpen={attaching} onClose={() => setAttaching(false)} />
       {role === "owner" && <ShareDialog docId={docId} role={role} isOpen={sharing} onClose={() => setSharing(false)} />}
     </>
   );

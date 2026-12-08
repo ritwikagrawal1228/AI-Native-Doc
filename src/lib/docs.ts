@@ -79,7 +79,7 @@ function cleanContent(c: string): string {
 }
 
 /** Resolves the user's role and requires `action`: 404 without access, 403 when the role is too low. */
-async function authorize(user: User, docId: string, action: Action): Promise<Role> {
+export async function authorize(user: User, docId: string, action: Action): Promise<Role> {
   const role = await getDocRole(docId, user.id);
   if (!role) throw new DocError(404, "Document not found");
   if (!can(role, action)) throw new DocError(403, "You do not have permission to do that");
