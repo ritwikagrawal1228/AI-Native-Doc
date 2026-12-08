@@ -69,7 +69,7 @@ By default the database is a local SQLite file (`DATABASE_URL=file:./local.db`),
 npm test
 ```
 
-Current result: 100 automated tests in 14 files, all passing (vitest).
+Current result: 101 automated tests in 14 files, all passing (vitest).
 
 ## Deployment
 
