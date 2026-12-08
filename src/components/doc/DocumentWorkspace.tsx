@@ -8,6 +8,8 @@ import { HStack, Layout, LayoutContent, LayoutPanel } from "@astryxdesign/core/L
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { ToggleButton } from "@astryxdesign/core/ToggleButton";
+import styles from "./workspace.module.css";
 import { Token } from "@astryxdesign/core/Token";
 import { AppHeader } from "@/components/AppHeader";
 import { CollabEditor } from "@/components/editor/CollabEditor";
@@ -69,17 +71,19 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
   return (
     <>
       <Layout
-        height="auto"
+        height="fill"
+        className={styles.workspace}
         header={
           <AppHeader user={user}>
-            <HStack gap={2} wrap="wrap" align="center">
+            <HStack className={styles.headerRow} gap={2} wrap="wrap" align="center">
               <Link href="/">Dashboard</Link>
               <form onSubmit={rename}>
                 <HStack gap={1} wrap="wrap" align="center">
                   <TextInput
                     label="Document title"
                     isLabelHidden
-                    size="sm"
+                    size="md"
+                    controlClassName={styles.title}
                     value={title}
                     onChange={(value) => { setTitle(value); setError(""); }}
                     isDisabled={!editable}
@@ -93,23 +97,19 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
               </form>
               <Token label={roleLabels[role]} />
               <output aria-label="Document save status"><Text type="supporting">{statusLabels[status]}</Text></output>
-              {role === "owner" && <Button label="Share" variant="primary" size="sm" onClick={() => setSharing(true)} />}
-              <Link href={`${docPath}/export?format=md`} download>Export Markdown</Link>
-              {(["Comments", "History"] as const).map((name) => (
-                <Button
-                  key={name}
-                  label={name}
-                  size="sm"
-                  aria-pressed={panel === name}
-                  variant={panel === name ? "secondary" : "ghost"}
-                  onClick={() => setPanel(panel === name ? null : name)}
-                />
-              ))}
+              <HStack gap={1} wrap="wrap" align="center" className={styles.actions}>
+                {role === "owner" && <Button label="Share" variant="secondary" size={isMobile ? "sm" : "md"} onClick={() => setSharing(true)} />}
+                <Button label="Export Markdown" variant="secondary" size={isMobile ? "sm" : "md"} href={`${docPath}/export?format=md`} />
+                {(["Comments", "History"] as const).map((name) => (
+                  <ToggleButton key={name} label={name} size={isMobile ? "sm" : "md"} isPressed={panel === name}
+                    onPressedChange={() => setPanel(panel === name ? null : name)} />
+                ))}
+              </HStack>
             </HStack>
           </AppHeader>
         }
         content={
-          <LayoutContent role="main" padding={isMobile ? 3 : 8}>
+          <LayoutContent role="main" padding={0}>
             <CollabEditor docId={docId} user={user} role={role} onReady={setEditor} onStatus={setStatus} />
           </LayoutContent>
         }

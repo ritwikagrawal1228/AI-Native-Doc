@@ -12,6 +12,7 @@ import { Editor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { COLLAB_PATH, type Role, type User } from "@/lib/types";
 import { EditorToolbar } from "./EditorToolbar";
+import styles from "./editor.module.css";
 
 type Status = "connecting" | "saved" | "saving" | "offline";
 
@@ -102,34 +103,30 @@ function EditorSession({ docId, user, role, onReady, onStatus }: Props) {
     editor?.setEditable(editable, false);
   }, [editor, editable]);
 
+  const showPeers = peers.length > 0 && status !== "offline";
   return (
-    <Stack gap={3} className="min-w-0">
-      {peers.length > 0 && status !== "offline" && (
-        <Stack direction="horizontal" wrap="wrap" gap={2} aria-label="Connected people" role="group">
-          {peers.map(({ clientId, name, color }) => (
-            <Avatar key={clientId} name={name} size="sm" status={
-              <svg aria-hidden="true" viewBox="0 0 10 10" className="size-3">
-                <circle cx="5" cy="5" r="4" fill={/^#[\da-f]{6}$/i.test(color) ? color : "currentColor"} />
-              </svg>
-            } />
-          ))}
+    <Stack className={styles.canvas}>
+      {((editor && editable) || showPeers) && !denied && (
+        <Stack direction="horizontal" vAlign="center" gap={2} className={styles.ribbon}>
+          {editable && editor && <EditorToolbar editor={editor} />}
+          {showPeers && (
+            <Stack direction="horizontal" wrap="wrap" gap={2} className={styles.presence} aria-label="Connected people" role="group">
+              {peers.map(({ clientId, name, color }) => (
+                <Avatar key={clientId} name={name} size="sm" status={
+                  <svg aria-hidden="true" viewBox="0 0 10 10" className="size-3">
+                    <circle cx="5" cy="5" r="4" fill={/^#[\da-f]{6}$/i.test(color) ? color : "currentColor"} />
+                  </svg>
+                } />
+              ))}
+            </Stack>
+          )}
         </Stack>
       )}
       {denied ? <Banner status="error" title="You no longer have access to this document." /> :
         !editable && <Banner status="info" title="Read-only document" />}
       {!denied && !editor && status === "offline" && <Banner status="warning" title="Offline. Waiting to reconnect." />}
-      {editable && editor && <EditorToolbar editor={editor} />}
       {editor && !denied && (
-        <EditorContent editor={editor} className={[
-          "mx-auto w-full max-w-3xl rounded-lg bg-(--color-background-surface) shadow-sm",
-          "[&_.tiptap]:min-h-96 [&_.tiptap]:p-5 sm:[&_.tiptap]:p-10 [&_.tiptap]:leading-7 [&_.tiptap]:wrap-break-word",
-          "[&_p+p]:mt-3 [&_h1]:mt-5 [&_h1]:text-3xl [&_h2]:mt-4 [&_h2]:text-2xl [&_h3]:mt-3 [&_h3]:text-xl",
-          "[&_h1]:font-bold [&_h2]:font-semibold [&_h3]:font-semibold [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6",
-          "[&_.tiptap_[class$=caret]]:relative [&_.tiptap_[class$=caret]]:border-l-2 [&_.tiptap_[class$=caret]]:pointer-events-none",
-          "[&_.tiptap_[class$=label]]:absolute [&_.tiptap_[class$=label]]:bottom-full [&_.tiptap_[class$=label]]:left-0",
-          "[&_.tiptap_[class$=label]]:rounded-t [&_.tiptap_[class$=label]]:px-1 [&_.tiptap_[class$=label]]:whitespace-nowrap",
-          "[&_.tiptap_[class$=label]]:text-xs [&_.tiptap_[class$=label]]:text-white [&_.tiptap_[class$=label]]:select-none",
-        ].join(" ")} />
+        <EditorContent editor={editor} className={styles.sheet} />
       )}
     </Stack>
   );
