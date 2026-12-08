@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>Docs walkthrough</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:Inter;src:url(assets/InterVariable.woff2) format("woff2");font-weight:100 900;font-display:block}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fc}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#f4f7fc;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.scene{position:absolute;inset:0;overflow:hidden;
+  --paper:#ffffff;--surface:#ffffff;--ink:#001d6b;--sec:#364865;--accent:#1b3fa3;--on:#ffffff;--tint:#dceafd;
+  --border:rgba(0,0,0,0.08);--em:#d4d4d4;--chrome:#eaeef5;--stage:#f4f7fc;--dots:#cfd5df;
+  background:var(--stage);color:var(--ink)}
+.h0{opacity:0}
+.cap{position:absolute;left:120px;top:50px;opacity:0}
+.kick{font-size:22px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.head{font-size:46px;font-weight:650;letter-spacing:-.015em;margin-top:8px;color:var(--ink)}
+.win{position:absolute;left:120px;top:184px;width:1680px;height:856px;border-radius:16px;background:var(--paper);overflow:hidden;box-shadow:0 0 0 1px var(--border),0 30px 80px rgba(0,29,107,.16)}
+.bar{height:48px;background:var(--chrome);display:flex;align-items:center;padding:0 20px;gap:8px;border-bottom:1px solid var(--border)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--dots)}
+.url{margin-left:24px;height:30px;width:640px;border-radius:15px;background:var(--paper);color:var(--sec);font-size:15px;display:flex;align-items:center;gap:8px;padding:0 16px}
+.url svg{width:14px;height:14px}
+.app{position:absolute;top:48px;left:0;right:0;bottom:0;display:flex;flex-direction:column}
+.hdr{height:64px;flex:none;display:flex;align-items:center;gap:8px;padding:0 20px;border-bottom:1px solid var(--border);background:var(--surface)}
+.ib{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;color:var(--ink);flex:none}
+.ib svg{width:21px;height:21px}
+.tb{height:40px;padding:0 14px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:560;color:var(--ink);flex:none;white-space:nowrap}
+.tb svg{width:19px;height:19px}
+.pri{background:var(--accent);color:var(--on)}
+.sec2{box-shadow:inset 0 0 0 1px var(--em);background:var(--surface)}
+.on{background:var(--tint);color:var(--accent)}
+.dtitle{font-size:20px;font-weight:620;margin-left:4px}
+.status{font-size:15px;color:var(--sec);margin-left:8px;min-width:56px}
+.role{font-size:14px;font-weight:560;padding:4px 10px;border-radius:999px;background:var(--tint);color:var(--accent)}
+.sp{flex:1}
+.av{width:34px;height:34px;border-radius:50%;color:#fff;font-size:13px;font-weight:650;display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface);flex:none}
+.av.sm{width:28px;height:28px;font-size:11px}
+.avs{display:flex;margin-right:8px}.avs .av+.av{margin-left:-8px}
+.toolbar{height:54px;flex:none;display:flex;align-items:center;gap:4px;padding:0 20px;border-bottom:1px solid var(--border);background:var(--surface)}
+.tbtn{min-width:38px;height:38px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:16px;font-weight:650;color:var(--ink);padding:0 8px;background:rgba(220,234,253,0)}
+.tbtn svg{width:20px;height:20px}
+.tbtn span{font-weight:560}
+.vsep{width:1px;height:24px;background:var(--border);margin:0 8px}
+.body{flex:1;display:flex;min-height:0;background:var(--paper)}
+.canvas{flex:1;overflow:hidden;position:relative}
+.page{width:780px;margin:32px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:4px;min-height:900px;padding:64px 76px;font-size:20px;line-height:1.6;color:var(--ink);box-shadow:0 2px 14px rgba(0,29,107,.06)}
+.page h1,.page .l1{font-size:40px;line-height:1.25;margin:0 0 20px;font-weight:700}
+.page .l1{font-size:20px;font-weight:400}
+.page h2{font-size:28px;line-height:1.3;margin:22px 0 10px;font-weight:700}
+.page p{margin:0 0 16px}
+.page ul{margin:0;padding-left:28px}
+.page li{margin:4px 0}
+.panel{width:440px;flex:none;border-left:1px solid var(--border);background:var(--surface);padding:22px 24px;position:relative}
+.ph{font-size:20px;font-weight:650;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.ph .ib{width:32px;height:32px}
+.lbl{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--ink)}
+.sub{font-size:14px;font-weight:600;color:var(--sec);margin:22px 0 10px}
+.inp{height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--em);display:flex;align-items:center;padding:0 14px;font-size:16px;color:var(--ink);background:var(--surface);position:relative;white-space:nowrap}
+.inp.ta{height:84px;align-items:flex-start;padding-top:12px;white-space:normal}
+.phx{color:var(--sec);position:absolute;left:14px}
+.inp.ta .phx{top:12px}
+.hint{font-size:14px;color:var(--sec);line-height:1.5}
+.row{display:flex;gap:10px;align-items:center}
+.grow1{flex:1}
+.caret{display:inline-block;width:2px;height:1.15em;background:var(--ink);vertical-align:-.18em;margin-left:1px;opacity:0}
+.selbg{background-image:linear-gradient(#b4d5fe,#b4d5fe);background-repeat:no-repeat;background-size:0% 100%}
+.pcaret{display:inline-block;position:relative;width:2px;height:1.2em;background:var(--pc);vertical-align:-.2em;margin-left:1px}
+.pcaret em{position:absolute;left:-1px;bottom:100%;background:var(--pc);color:#fff;font-style:normal;font-size:13px;font-weight:600;line-height:1;padding:4px 7px;border-radius:4px 4px 4px 0;white-space:nowrap}
+.ptr{position:absolute;left:0;top:0;width:30px;height:30px;z-index:60;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));opacity:0}
+.ring{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(27,63,163,.32);opacity:0;z-index:59}
+.dim{position:absolute;inset:48px 0 0 0;background:rgba(0,16,60,.28)}
+.modal{position:absolute;left:50%;top:96px;width:640px;margin-left:-320px;background:var(--surface);border-radius:14px;box-shadow:0 24px 70px rgba(0,16,60,.3);padding:26px 28px 28px}
+.mh{font-size:24px;font-weight:650;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.mh .ib{width:32px;height:32px}
+.sel{height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--em);display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;font-size:16px;background:var(--surface);white-space:nowrap}
+.sel svg{width:18px;height:18px;flex:none}
+.sel .chev{margin-left:auto}
+.person{display:flex;align-items:center;gap:12px;height:58px}
+.pn{font-size:16px;font-weight:600}
+.pe{font-size:14px;color:var(--sec)}
+.pr{font-size:15px;color:var(--sec)}
+.menu{position:absolute;background:var(--surface);border-radius:10px;box-shadow:0 0 0 1px var(--border),0 14px 40px rgba(0,16,60,.2);padding:6px;z-index:20;min-width:200px}
+.opt{height:42px;display:flex;align-items:center;padding:0 12px;border-radius:6px;font-size:16px;background:rgba(220,234,253,0);white-space:nowrap}
+.thread{border-radius:10px;box-shadow:inset 0 0 0 1px var(--border);padding:16px;background:var(--surface)}
+.tq{font-size:14px;color:#4b3900;background:#fdf3d4;border-left:3px solid #e3c36c;padding:6px 10px;border-radius:0 4px 4px 0;margin-bottom:12px}
+.cm{display:flex;gap:10px;padding-bottom:10px;overflow:hidden}
+.cn{font-size:15px;font-weight:600}.cn span{font-weight:400;color:var(--sec);font-size:13px;margin-left:6px}
+.ct{font-size:16px;margin-top:2px}
+.acts{display:flex;gap:18px;font-size:14px;font-weight:600;color:var(--accent);padding-top:4px}
+.hl{background-color:rgba(250,225,158,0);border-radius:2px}
+.ver{border-radius:8px;padding:12px 14px;box-shadow:inset 0 0 0 1px var(--border);margin-bottom:10px;overflow:hidden;background:rgba(220,234,253,0)}
+.vn{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.vm{font-size:14px;color:var(--sec);margin-top:2px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--accent)}
+.di{text-decoration:none;border-radius:3px;background:rgba(223,243,223,0)}
+.dl{background:#fde3e1;color:#76000c;border-radius:3px;text-decoration:line-through;font-size:0;opacity:0}
+.cbar{position:absolute;left:50%;width:780px;margin-left:-390px;top:44px;height:60px;border-radius:10px;background:var(--surface);box-shadow:0 0 0 1px var(--border),0 8px 24px rgba(0,16,60,.12);z-index:5}
+.cb{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:0 10px 0 18px;font-size:15px}
+.cb .tb{height:38px;font-size:15px}
+.tip{position:absolute;background:#0f1a33;color:#fff;font-size:14px;font-weight:500;padding:8px 12px;border-radius:6px;white-space:nowrap;z-index:30}
+.file{position:absolute;display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:10px;padding:12px 16px;font-size:16px;font-weight:600;box-shadow:0 0 0 1px var(--border),0 12px 30px rgba(0,16,60,.18);z-index:25}
+.file svg{width:22px;height:22px;color:var(--accent)}
+.toast{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#0f1a33;color:#fff;border-radius:10px;padding:14px 20px;font-size:16px;font-weight:500;z-index:30;white-space:nowrap}
+.toast svg{width:20px;height:20px}
+.pop{position:absolute;background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--border),0 18px 50px rgba(0,16,60,.22);padding:18px;z-index:20}
+.seg{display:flex;border-radius:8px;box-shadow:inset 0 0 0 1px var(--em);padding:3px;position:relative;margin-bottom:14px}
+.seg span{position:relative;z-index:1;flex:1;text-align:center;font-size:15px;font-weight:560;padding:7px 14px;color:var(--ink)}
+.thumb{position:absolute;top:3px;bottom:3px;left:3px;border-radius:6px;background:var(--tint)}
+.frow{display:flex;align-items:center;gap:12px;height:54px;border-bottom:1px solid var(--border);font-size:16px;overflow:hidden}
+.frow svg{width:20px;height:20px}
+.frow .ib{width:34px;height:34px}
+.gr{overflow:hidden}
+/* sign in */
+.auth{position:absolute;inset:48px 0 0 0;display:flex;background:var(--paper)}
+.auth-l{width:780px;background:var(--tint);padding:84px 76px;display:flex;flex-direction:column}
+.auth-r{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.brand{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:700;color:var(--ink)}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--accent);display:grid;place-items:center}
+.logo svg{width:20px;height:20px}
+.card{width:460px;background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--border),0 12px 40px rgba(0,16,60,.1);padding:34px 36px}
+.demo{width:460px}
+.drow{display:flex;justify-content:space-between;font-size:15px;padding:10px 0;border-bottom:1px solid var(--border)}
+.drow span:last-child{color:var(--sec)}
+/* dashboard */
+.dash{position:absolute;inset:48px 0 0 0;background:var(--paper)}
+.search{width:520px;height:42px;border-radius:21px;background:var(--tint);display:flex;align-items:center;gap:10px;padding:0 18px;color:var(--sec);font-size:16px;margin-left:40px}
+.search svg{width:18px;height:18px}
+.dcont{padding:34px 64px}
+.dtop{display:flex;align-items:center;gap:12px}
+.dtop h1{font-size:34px;margin:0;font-weight:700}
+.sect{display:flex;align-items:center;gap:10px;margin:26px 0 6px;font-size:22px;font-weight:650}
+.cnt{font-size:14px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--tint);color:var(--accent)}
+.trow{display:grid;grid-template-columns:1fr 240px 200px 180px 90px;align-items:center;height:50px;border-bottom:1px solid var(--border);font-size:16px}
+.trow.th{font-size:14px;font-weight:600;color:var(--sec);height:40px}
+.trow .t{font-weight:600}
+.trow strong{font-weight:560;color:var(--accent)}
+.trow .ib{width:34px;height:34px;color:var(--sec)}
+/* title + end */
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.t1{font-size:96px;font-weight:750;letter-spacing:-.03em;margin:34px 0 0;color:var(--ink)}
+.t1sub{font-size:32px;color:var(--sec);margin-top:22px}
+.urlpill{margin-top:44px;font-size:26px;font-weight:600;color:var(--accent);background:var(--tint);padding:14px 28px;border-radius:999px}
+.uline{width:0;height:6px;border-radius:3px;background:var(--accent);margin-top:18px}
+.endh{font-size:22px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#b8b8b8;margin-top:56px}
+.chips{display:flex;gap:16px;margin-top:22px}
+.chips span{font-size:28px;font-weight:600;color:#f5f5f5;background:#1f1f1f;border:1px solid rgba(255,255,255,.1);padding:14px 26px;border-radius:12px}
+.tests{display:flex;align-items:baseline;gap:18px;margin-top:56px;color:#f5f5f5}
+.num{font-size:96px;font-weight:750;letter-spacing:-.03em;min-width:190px;text-align:right}
+.tl{font-size:36px;font-weight:600}
+.links{margin-top:48px;display:flex;flex-direction:column;gap:14px;font-size:28px;color:#f5f5f5;align-items:flex-start}
+.lk{display:inline-block;width:90px;font-size:18px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#b8b8b8}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="78" data-width="1920" data-height="1080" data-fps="30">
+
+  <!-- 1 · Title -->
+  <section id="s1" class="scene clip" data-start="0" data-duration="6" data-track-index="1">
+    <div class="center">
+      <div class="brand h0" id="s1-brand"><span class="logo" data-icon="doc"></span>Docs</div>
+      <h1 class="t1 h0" id="s1-t">Docs: a collaborative editor</h1>
+      <div class="uline" id="s1-u"></div>
+      <div class="t1sub h0" id="s1-sub">Write together in real time. Share, comment, keep every version.</div>
+      <div class="urlpill h0" id="s1-url">ai-native-doc.onrender.com</div>
+    </div>
+  </section>
+
+  <!-- 2 · Sign in + dashboard -->
+  <section id="s2" class="scene clip" data-start="6" data-duration="8" data-track-index="1">
+    <div class="cap"><div class="kick">01 · Sign in &amp; dashboard</div><div class="head">Sign in, then see what you own and what is shared with you.</div></div>
+    <div class="win">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url" data-icon="lock"><span id="s2-url">ai-native-doc.onrender.com/login</span></span></div>
+      <div class="auth" id="s2-login">
+        <div class="auth-l">
+          <div class="brand"><span class="logo" data-icon="doc"></span>Docs</div>
+          <div style="font-size:52px;font-weight:700;line-height:1.15;margin-top:70px;letter-spacing:-.02em">Write together,<br>on one page.</div>
+          <div style="font-size:21px;line-height:1.5;color:var(--sec);margin-top:24px">Live cursors, comment threads, roles for every person and a full version history with word-level diffs.</div>
+          <svg viewBox="0 0 520 220" style="width:520px;margin-top:48px">
+            <rect x="0" y="0" width="520" height="220" rx="14" fill="#fff"/>
+            <rect x="40" y="40" width="300" height="18" rx="9" fill="#001d6b"/>
+            <rect x="40" y="86" width="430" height="12" rx="6" fill="#97c2f8"/>
+            <rect x="40" y="116" width="380" height="12" rx="6" fill="#97c2f8"/>
+            <rect x="40" y="146" width="250" height="12" rx="6" fill="#97c2f8"/>
+            <rect x="422" y="108" width="3" height="28" fill="#2f6fde"/><rect x="422" y="88" width="70" height="20" rx="4" fill="#2f6fde"/>
+            <rect x="292" y="138" width="3" height="28" fill="#d9480f"/><rect x="292" y="118" width="62" height="20" rx="4" fill="#d9480f"/>
+          </svg>
+        </div>
+        <div class="auth-r">
+          <div class="card">
+            <div style="font-size:24px;font-weight:650;text-align:center">Sign in to Docs</div>
+            <div style="font-size:15px;color:var(--sec);text-align:center;margin-top:6px">Welcome back! Please sign in to continue</div>
+            <div class="lbl" style="margin-top:28px">Email address</div>
+            <div class="inp"><span id="s2-email"></span><i class="caret" id="s2-ec"></i></div>
+            <div class="tb pri" id="s2-cont" style="width:100%;margin-top:18px">Continue</div>
+          </div>
+          <div class="demo">
+            <div style="font-size:16px;font-weight:650;margin-bottom:6px">Demo accounts</div>
+            <div class="drow"><span>Alice Chen</span><span>alice+clerk_test@example.com</span></div>
+            <div class="drow"><span>Bob Ortiz</span><span>bob+clerk_test@example.com</span></div>
+            <div class="drow"><span>Carol Diaz</span><span>carol+clerk_test@example.com</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="dash h0" id="s2-dash">
+        <div class="hdr"><div class="brand" style="font-size:22px"><span class="logo" data-icon="doc" style="width:32px;height:32px"></span>Docs</div>
+          <div class="search" data-icon="search"><span>Search documents</span></div><span class="sp"></span><span class="av" style="background:#2f6fde">AC</span></div>
+        <div class="dcont">
+          <div class="dtop"><h1>Documents</h1><span class="sp"></span><span class="tb pri">New document</span><span class="tb sec2">Upload file</span></div>
+          <div class="hint" style="margin-top:8px;font-size:15px">Upload supports .txt, .md and .docx files up to 2 MB. Markdown headings, lists, bold and italic are converted.</div>
+          <div class="sect" id="s2-own">Owned by me <span class="cnt">3</span></div>
+          <div class="trow th"><span>Title</span><span>Owner</span><span>Access</span><span>Last edited</span><span>Actions</span></div>
+          <div class="trow r h0"><span class="t">Q3 launch plan</span><span>Alice Chen</span><strong>Shared with 2</strong><span>just now</span><span class="ib" data-icon="trash"></span></div>
+          <div class="trow r h0"><span class="t">Design review notes</span><span>Alice Chen</span><strong>Private</strong><span>12 min ago</span><span class="ib" data-icon="trash"></span></div>
+          <div class="trow r h0"><span class="t">Hiring rubric</span><span>Alice Chen</span><strong>Shared with 1</strong><span>2 h ago</span><span class="ib" data-icon="trash"></span></div>
+          <div class="sect" id="s2-shared">Shared with me <span class="cnt">2</span></div>
+          <div class="trow th"><span>Title</span><span>Owner</span><span>Access</span><span>Last edited</span><span>Actions</span></div>
+          <div class="trow r2 h0"><span class="t">Team offsite agenda</span><span>Bob Ortiz</span><strong>Can edit</strong><span>1 d ago</span><span></span></div>
+          <div class="trow r2 h0"><span class="t">Budget draft</span><span>Carol Diaz</span><strong>Can comment</strong><span>3 d ago</span><span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Rich text -->
+  <section id="s3" class="scene clip" data-start="14" data-duration="8" data-track-index="1">
+    <div class="cap"><div class="kick">02 · Rich text editing</div><div class="head">Headings, bold and lists, formatted as you type.</div></div>
+    <div data-doc="s3" data-status="Saved"><template data-page>
+      <p class="l1" id="s3-l1"><span id="s3-t1"></span><i class="caret" id="s3-c1"></i></p>
+      <p><span id="s3-t2a"></span><b id="s3-fri" class="selbg" style="font-weight:400"><span id="s3-t2b"></span></b><span id="s3-t2c"></span><i class="caret" id="s3-c2"></i></p>
+      <ul>
+        <li class="h0" id="s3-li1"><span id="s3-t3"></span><i class="caret" id="s3-c3"></i></li>
+        <li class="h0" id="s3-li2"><span id="s3-t4"></span><i class="caret" id="s3-c4"></i></li>
+        <li class="h0" id="s3-li3"><span id="s3-t5"></span><i class="caret" id="s3-c5"></i></li>
+      </ul>
+    </template></div>
+  </section>
+
+  <!-- 4 · Co-editing -->
+  <section id="s4" class="scene clip" data-start="22" data-duration="8" data-track-index="1">
+    <div class="cap"><div class="kick">03 · Real-time co-editing</div><div class="head">Two people typing at once, with named live cursors.</div></div>
+    <div data-doc="s4" data-avs="AC,BO"><template data-page>
+      <h1>Q3 launch plan</h1>
+      <p>We ship the editor on <b>Friday</b>.<span id="s4-ta"></span><i class="pcaret h0" id="s4-ca" style="--pc:#2f6fde"><em>Alice Chen</em></i></p>
+      <ul>
+        <li>Real-time co-editing</li><li>Comments and history</li><li>Sharing by role</li>
+        <li class="h0" id="s4-li4"><span id="s4-tb"></span><i class="pcaret" id="s4-cb" style="--pc:#d9480f"><em>Bob Ortiz</em></i></li>
+      </ul>
+    </template></div>
+  </section>
+
+  <!-- 5 · Sharing -->
+  <section id="s5" class="scene clip" data-start="30" data-duration="8" data-track-index="1">
+    <div class="cap"><div class="kick">04 · Sharing</div><div class="head">Give each person a role, or open it to anyone with the link.</div></div>
+    <div data-doc="s5"><template data-page>
+      <h1>Q3 launch plan</h1>
+      <p>We ship the editor on <b>Friday</b>. Launch notes go out Monday.</p>
+      <ul><li>Real-time co-editing</li><li>Comments and history</li><li>Sharing by role</li><li>Faster first paint</li></ul>
+    </template><template data-overlay>
+      <div class="dim h0" id="s5-dim"></div>
+      <div class="modal h0" id="s5-modal">
+        <div class="mh"><span>Share document</span><span class="ib" data-icon="x"></span></div>
+        <div class="lbl">Find a person</div>
+        <div class="row">
+          <div class="inp grow1"><span class="phx" id="s5-ph">Name or email</span><span id="s5-ft"></span><i class="caret" id="s5-fc"></i></div>
+          <div class="sel" id="s5-role" style="width:170px"><span id="s5-rt">Can edit</span><span class="chev" data-icon="chev"></span></div>
+          <span class="tb pri" id="s5-share">Share</span>
+        </div>
+        <div class="sub h0" id="s5-mh">Matching people</div>
+        <div class="person h0" id="s5-mrow"><span class="av" style="background:#d9480f">BO</span><div><div class="pn">Bob Ortiz</div><div class="pe">bob+clerk_test@example.com</div></div></div>
+        <div class="sub">People with access</div>
+        <div class="person"><span class="av" style="background:#2f6fde">AC</span><div><div class="pn">Alice Chen</div><div class="pe">alice+clerk_test@example.com</div></div><span class="sp"></span><span class="pr">Owner</span></div>
+        <div class="person h0" id="s5-bob"><span class="av" style="background:#d9480f">BO</span><div><div class="pn">Bob Ortiz</div><div class="pe">bob+clerk_test@example.com</div></div><span class="sp"></span><div class="sel" style="height:38px;width:170px"><span>Can comment</span><span class="chev" data-icon="chev"></span></div></div>
+        <div class="sub">General access</div>
+        <div class="row">
+          <div class="sel grow1" id="s5-gen"><span data-icon="globe"></span><span id="s5-gt">Restricted (only people added)</span><span class="chev" data-icon="chev"></span></div>
+          <span class="tb sec2" id="s5-copy" style="width:150px"><span data-icon="link"></span><span id="s5-ct">Copy link</span></span>
+        </div>
+        <div class="menu h0" id="s5-rmenu" data-under="s5-role"><div class="opt" id="s5-o1">Can edit</div><div class="opt" id="s5-o2">Can comment</div><div class="opt" id="s5-o3">View only</div></div>
+        <div class="menu h0" id="s5-gmenu" data-under="s5-gen"><div class="opt">Restricted (only people added)</div><div class="opt" id="s5-g1">Anyone with the link can view</div><div class="opt">Anyone with the link can comment</div><div class="opt">Anyone with the link can edit</div></div>
+      </div>
+    </template></div>
+  </section>
+
+  <!-- 6 · Comments -->
+  <section id="s6" class="scene clip" data-start="38" data-duration="8" data-track-index="1">
+    <div class="cap"><div class="kick">05 · Comments</div><div class="head">Select text, comment on it, and reply in the thread.</div></div>
+    <div data-doc="s6" data-panel="c" data-avs="AC,BO"><template data-page>
+      <h1>Q3 launch plan</h1>
+      <p>We <span class="hl" id="s6-hl"><span class="selbg" id="s6-sel">ship the editor on <b>Friday</b></span></span>. Launch notes go out Monday.</p>
+      <ul><li>Real-time co-editing</li><li>Comments and history</li><li>Sharing by role</li><li>Faster first paint</li></ul>
+    </template><template data-panel>
+      <div class="ph"><span>Comments</span><span class="ib" data-icon="x"></span></div>
+      <div class="hint" id="s6-q">Select text in the document to comment on it.</div>
+      <div class="lbl" style="margin-top:16px">New comment</div>
+      <div class="inp ta"><span class="phx" id="s6-ph">Write a comment</span><span id="s6-t"></span><i class="caret" id="s6-c"></i></div>
+      <div class="row" style="margin-top:12px"><span class="tb pri" id="s6-cos">Comment on selection</span><span class="tb sec2">General comment</span></div>
+      <div style="position:relative;margin-top:26px">
+        <div class="hint" id="s6-empty" style="position:absolute;top:0">No open comments</div>
+        <div class="thread h0" id="s6-th">
+          <div class="tq">ship the editor on Friday</div>
+          <div class="cm"><span class="av sm" style="background:#2f6fde">AC</span><div><div class="cn">Alice Chen<span>just now</span></div><div class="ct">Can we move this to Thursday?</div></div></div>
+          <div class="cm gr" id="s6-reply"><span class="av sm" style="background:#d9480f">BO</span><div><div class="cn">Bob Ortiz<span>just now</span></div><div class="ct">Thursday works for me.</div></div></div>
+          <div class="acts"><span>Show in document</span><span>Reply</span><span>Resolve</span></div>
+        </div>
+      </div>
+    </template></div>
+  </section>
+
+  <!-- 7 · Version history -->
+  <section id="s7" class="scene clip" data-start="46" data-duration="8" data-track-index="1">
+    <div class="cap"><div class="kick">06 · Version history</div><div class="head">Save a named version, compare it word by word, restore it.</div></div>
+    <div data-doc="s7" data-panel="h"><template data-page>
+      <h1>Q3 launch plan</h1>
+      <p>We ship the editor on <del class="dl" id="s7-del">Friday</del><ins class="di" id="s7-ins">Thursday</ins>. Launch notes go out Monday.</p>
+      <ul><li>Real-time co-editing</li><li>Comments and history</li><li>Sharing by role</li><li class="gr" id="s7-li4"><ins class="di" id="s7-ins2">Faster first paint</ins></li></ul>
+    </template><template data-above>
+      <div class="cbar h0" id="s7-cbar">
+        <div class="cb" id="s7-cb1"><b style="font-weight:600">First draft</b><span style="color:#2f7d33;font-weight:600">4 words added</span><span style="color:#c0262c;font-weight:600">1 removed</span><span class="sp"></span><span class="tb sec2">Back to current</span><span class="tb pri" id="s7-restore">Restore this version</span></div>
+        <div class="cb h0" id="s7-cb2"><span>Replace the current document content with this version for everyone?</span><span class="sp"></span><span class="tb sec2">Cancel</span><span class="tb pri" id="s7-confirm">Confirm restore</span></div>
+      </div>
+    </template><template data-panel>
+      <div class="ph"><span>Version history</span><span class="ib" data-icon="x"></span></div>
+      <div class="lbl">Save a named version</div>
+      <div class="row"><div class="inp grow1"><span class="phx" id="s7-ph">What changed?</span><span id="s7-t"></span><i class="caret" id="s7-c"></i></div><span class="tb pri" id="s7-save">Save version</span></div>
+      <div class="hint" style="margin-top:12px">Edits are saved automatically. Save a named version to compare or restore it later.</div>
+      <div class="sub" style="margin-top:26px">Saved versions</div>
+      <div class="ver gr" id="s7-v2"><div class="vn">Before review <span class="tag">Latest</span></div><div class="vm">Alice Chen · just now</div></div>
+      <div class="ver" id="s7-v1"><div class="vn">First draft <span class="tag" id="s7-v1tag">Latest</span></div><div class="vm">Alice Chen · 2 h ago</div></div>
+    </template></div>
+  </section>
+
+  <!-- 8 · Import, attachments, export, page setup, print -->
+  <section id="s8" class="scene clip" data-start="54" data-duration="9" data-track-index="1">
+    <div class="cap"><div class="kick">07 · Import &amp; export</div><div class="head">Import at the cursor, attach files, export Markdown or PDF, print.</div></div>
+    <div data-doc="s8"><template data-page>
+      <h1>Q3 launch plan</h1>
+      <p>We ship the editor on Friday. Launch notes go out Monday.</p>
+      <ul><li>Real-time co-editing</li><li>Comments and history</li><li>Sharing by role</li></ul>
+      <div class="gr" id="s8-imp"><h2>Meeting notes</h2><ul><li>Freeze scope on Wednesday</li><li>Demo to the team on Thursday</li></ul></div>
+      <span id="s8-drop"></span>
+    </template><template data-overlay>
+      <div class="tip h0" id="s8-tip1" data-tip="s8-import">Import .txt, .md or .docx (max 2 MB) at the cursor</div>
+      <div class="tip h0" id="s8-tip2" data-tip="s8-pdf">Export PDF: choose “Save as PDF” in the print dialog</div>
+      <div class="tip h0" id="s8-tip3" data-tip="s8-print">Print</div>
+      <div class="file h0" id="s8-file"><span data-icon="file"></span>meeting-notes.md</div>
+      <div class="dim h0" id="s8-dim"></div>
+      <div class="modal h0" id="s8-att" style="width:560px;margin-left:-280px;top:150px">
+        <div class="mh"><span>Attachments</span><span class="ib" data-icon="x"></span></div>
+        <div class="row"><span class="tb sec2" id="s8-up"><span data-icon="upload"></span>Upload file</span><span class="hint">Up to 2 MB</span></div>
+        <div class="sub">Files</div>
+        <div class="frow"><span data-icon="file"></span><span style="flex:1">roadmap.pdf</span><span class="hint">220 KB</span><span class="ib" data-icon="download"></span><span class="ib" data-icon="trash"></span></div>
+        <div class="frow gr" id="s8-f2"><span data-icon="file"></span><span style="flex:1">mockup.png</span><span class="hint">312 KB</span><span class="ib" data-icon="download"></span><span class="ib" data-icon="trash"></span></div>
+      </div>
+      <div class="toast h0" id="s8-dl"><span data-icon="download"></span>Markdown export downloaded · Q3 launch plan.md</div>
+      <div class="pop h0" id="s8-pop" data-popunder="s8-setup" style="width:330px">
+        <div style="font-size:17px;font-weight:650;margin-bottom:14px">Page setup</div>
+        <div class="lbl">Size</div>
+        <div class="seg"><span class="thumb" id="s8-th1"></span><span>A4</span><span>Letter</span><span>Legal</span></div>
+        <div class="lbl">Orientation</div>
+        <div class="seg" style="margin-bottom:0"><span class="thumb" id="s8-th2"></span><span id="s8-por">Portrait</span><span id="s8-land">Landscape</span></div>
+      </div>
+    </template></div>
+  </section>
+
+  <!-- 9 · Themes -->
+  <section id="s9" class="scene clip" data-start="63" data-duration="8" data-track-index="1">
+    <div class="cap"><div class="kick">08 · Themes</div><div class="head">Light, Dark on true black, and Sepia.</div></div>
+    <div data-doc="s9"><template data-page>
+      <h1>Q3 launch plan</h1>
+      <p>We ship the editor on Friday. Launch notes go out Monday.</p>
+      <ul><li>Real-time co-editing</li><li>Comments and history</li><li>Sharing by role</li></ul>
+      <h2>Meeting notes</h2><ul><li>Freeze scope on Wednesday</li><li>Demo to the team on Thursday</li></ul>
+    </template><template data-overlay>
+      <div class="pop h0" id="s9-pop" data-popunder="s9-acct" style="width:330px">
+        <div class="pn">Alice Chen</div><div class="pe" style="margin-bottom:16px">alice+clerk_test@example.com</div>
+        <div class="lbl">Color theme</div>
+        <div class="seg" style="margin-bottom:0"><span class="thumb" id="s9-th"></span><span id="s9-light">Light</span><span id="s9-dark">Dark</span><span id="s9-sepia">Sepia</span></div>
+      </div>
+    </template></div>
+  </section>
+
+  <!-- 10 · Closing (Dark theme, pure black) -->
+  <section id="s10" class="scene clip" data-start="71" data-duration="7" data-track-index="1" style="--stage:#000000;--ink:#f5f5f5;--accent:#ffffff;--on:#000000">
+    <div class="center" id="s10-c">
+      <div class="brand h0 e" style="font-size:40px;color:#f5f5f5"><span class="logo" data-icon="docdark" style="width:52px;height:52px;border-radius:12px"></span>Docs</div>
+      <div class="endh h0 e">Built with</div>
+      <div class="chips h0 e"><span>Next.js</span><span>Tiptap + Yjs</span><span>Clerk</span><span>Turso</span><span>Render</span></div>
+      <div class="tests h0 e"><span class="num" id="s10-n">0</span><span class="tl">automated tests</span></div>
+      <div class="links h0 e"><div><span class="lk">Live</span>ai-native-doc.onrender.com</div><div><span class="lk">Code</span>github.com/ritwikagrawal1228/AI-Native-Doc</div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const S = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const svg = (d) => `<svg viewBox="0 0 24 24" ${S}><path d="${d}"/></svg>`;
+  const I = {
+    back: svg('M15 18l-6-6 6-6'),
+    pdf: svg('M6 2h9l5 5v15H6z M15 2v5h5 M9 13h6 M9 17h6'),
+    upload: svg('M12 15V3 M7 8l5-5 5 5 M5 21h14'),
+    download: svg('M12 3v12 M7 10l5 5 5-5 M5 21h14'),
+    clip: svg('M21 11l-9 9a5 5 0 01-7-7l9-9a3.5 3.5 0 015 5l-9 9a2 2 0 01-3-3l8-8'),
+    comment: svg('M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z'),
+    history: svg('M3 12a9 9 0 109-9 M3 4v5h5 M12 7v5l3 2'),
+    setup: svg('M6 2h12v20H6z M9 6h6 M9 10h6'),
+    print: svg('M6 9V3h12v6 M6 18H4v-7h16v7h-2 M6 14h12v7H6z'),
+    trash: svg('M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13'),
+    search: svg('M11 18a7 7 0 100-14 7 7 0 000 14z M20 20l-4-4'),
+    x: svg('M6 6l12 12 M18 6L6 18'),
+    chev: svg('M6 9l6 6 6-6'),
+    globe: svg('M12 21a9 9 0 100-18 9 9 0 000 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18'),
+    link: svg('M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1 M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1'),
+    check: svg('M5 12l5 5 9-10'),
+    file: svg('M6 2h9l5 5v15H6z M15 2v5h5'),
+    lock: svg('M6 11h12v10H6z M8 11V7a4 4 0 018 0v4'),
+    ul: svg('M9 6h11 M9 12h11 M9 18h11 M4 6h.01 M4 12h.01 M4 18h.01'),
+    ol: svg('M10 6h10 M10 12h10 M10 18h10 M4 5l1-1v4 M4 14h2l-2 3h2'),
+    undo: svg('M9 14L4 9l5-5 M4 9h11a5 5 0 010 10h-3'),
+    redo: svg('M15 14l5-5-5-5 M20 9H9a5 5 0 000 10h3'),
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M7 7h10 M7 12h10 M7 17h6"/></svg>',
+    docdark: '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><path d="M7 7h10 M7 12h10 M7 17h6"/></svg>',
+  };
+  const COL = { AC: '#2f6fde', BO: '#d9480f' };
+  const URL = 'ai-native-doc.onrender.com/docs/q3-launch-plan';
+
+  function hdr(s, o) {
+    const avs = o.avs.map((a) => `<span class="av${a === 'BO' && s === 's4' ? ' h0' : ''}" id="${s}-av-${a}" style="background:${COL[a]}">${a}</span>`).join('');
+    return `<div class="hdr"><span class="ib">${I.back}</span><span class="dtitle">Q3 launch plan</span>
+      <span class="status" id="${s}-status">${o.status}</span><span class="role">Owner</span><span class="sp"></span>
+      <span class="avs">${avs}</span>
+      <span class="tb pri" id="${s}-share">Share</span><span class="tb" id="${s}-export">Export</span>
+      <span class="ib" id="${s}-pdf">${I.pdf}</span><span class="ib" id="${s}-import">${I.upload}</span><span class="ib" id="${s}-attach">${I.clip}</span>
+      <span class="tb${o.panel === 'c' ? ' on' : ''}">${I.comment}Comments</span><span class="tb${o.panel === 'h' ? ' on' : ''}">${I.history}History</span>
+      <span class="ib" id="${s}-setup">${I.setup}</span><span class="ib" id="${s}-print">${I.print}</span>
+      <span class="av" id="${s}-acct" style="background:${COL.AC};margin-left:6px">AC</span></div>`;
+  }
+  function toolbar(s) {
+    const B = [['b', '<b>B</b>'], ['i', '<i style="font-family:Georgia,serif">I</i>'], ['u', '<u>U</u>'], '|', ['h1', 'H1'], ['h2', 'H2'], ['h3', 'H3'], ['p', '¶'], '|',
+      ['ul', I.ul], ['ol', I.ol], '|', ['undo', I.undo], ['redo', I.redo], '|', ['cm', I.comment + '<span>Comment</span>']];
+    return `<div class="toolbar" role="toolbar">${B.map((b) => (b === '|' ? '<span class="vsep"></span>' : `<span class="tbtn" id="${s}-tb-${b[0]}">${b[1]}</span>`)).join('')}</div>`;
+  }
+  // Build every document window from its template.
+  document.querySelectorAll('[data-doc]').forEach((host) => {
+    const s = host.dataset.doc;
+    const t = (k) => { const el = host.querySelector('template[data-' + k + ']'); return el ? el.innerHTML : ''; };
+    const o = { avs: (host.dataset.avs || 'AC').split(','), status: host.dataset.status || 'Saved', panel: host.dataset.panel };
+    const panel = t('panel');
+    host.outerHTML = `<div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">${I.lock}<span>${URL}</span></span></div>
+      <div class="app">${hdr(s, o)}${toolbar(s)}<div class="body"><div class="canvas">${t('above')}<div class="page">${t('page')}</div></div>${panel ? `<div class="panel">${panel}</div>` : ''}</div></div>${t('overlay')}</div>`;
+  });
+  document.querySelectorAll('[data-icon]').forEach((el) => { el.insertAdjacentHTML('afterbegin', I[el.dataset.icon]); });
+
+  const R = document.getElementById('root');
+  const q = (s) => document.querySelector(s);
+  const qa = (s) => document.querySelectorAll(s);
+
+  function measureAndBuild() {
+    // Show every scene while measuring, then put back whatever the runtime had.
+    const saved = [...qa('.scene')].map((el) => [el, el.style.display, el.style.visibility]);
+    saved.forEach(([el]) => { el.style.display = 'block'; el.style.visibility = 'visible'; });
+    const rr = R.getBoundingClientRect(); const k = rr.width / 1920;
+    const rel = (el) => { const r = el.getBoundingClientRect(); return { l: (r.left - rr.left) / k, t: (r.top - rr.top) / k, w: r.width / k, h: r.height / k }; };
+    // Menus under their selects; tooltips and popovers under their buttons.
+    qa('[data-under]').forEach((m) => { const a = rel(q('#' + m.dataset.under)), p = rel(m.offsetParent); m.style.left = (a.l - p.l) + 'px'; m.style.top = (a.t - p.t + a.h + 6) + 'px'; m.style.minWidth = a.w + 'px'; });
+    qa('[data-tip]').forEach((m) => { const a = rel(q('#' + m.dataset.tip)), p = rel(m.offsetParent), w = rel(m).w; m.style.left = Math.min(a.l - p.l + a.w / 2 - w / 2, p.w - w - 16) + 'px'; m.style.top = (a.t - p.t + a.h + 10) + 'px'; });
+    qa('[data-popunder]').forEach((m) => { const a = rel(q('#' + m.dataset.popunder)), p = rel(m.offsetParent), w = rel(m).w; m.style.left = Math.min(a.l - p.l + a.w - w, p.w - w - 16) + 'px'; m.style.top = (a.t - p.t + a.h + 8) + 'px'; });
+    const P = {}; // centres of click targets, in stage pixels
+    const at = (sel, ax = 0.5, ay = 0.5) => { const r = rel(q(sel)); return { x: r.l + r.w * ax, y: r.t + r.h * ay }; };
+    [
+      '#s2-cont', '#s3-tb-h1', '#s3-tb-b', '#s3-tb-ul', '#s5-role', '#s5-o2', '#s5-share', '#s5-gen', '#s5-g1', '#s5-copy',
+      '#s6-cos', '#s7-save', '#s7-v1', '#s7-restore', '#s7-confirm', '#s8-import', '#s8-attach', '#s8-up', '#s8-export', '#s8-pdf',
+      '#s8-setup', '#s8-land', '#s8-print', '#s9-acct', '#s9-dark', '#s9-sepia',
+    ].forEach((s) => { P[s] = at(s); });
+    P.s5find = at('#s5-ph', 0.3); P.s6in = at('#s6-ph', 0.4); P.s7in = at('#s7-ph', 0.4);
+    P.s6a = at('#s6-sel', 0, 0.6); P.s6b = at('#s6-sel', 1, 0.6);
+    P.s8file = at('#s8-import'); P.s8drop = at('#s8-drop');
+    const seg = (thumb, items) => { const p = rel(q(thumb).parentNode); return items.map((s) => { const r = rel(q(s)); return { x: r.l - p.l - 3, w: r.w }; }); };
+    const T8a = seg('#s8-th1', ['#s8-th1 + span']); const T8b = seg('#s8-th2', ['#s8-por', '#s8-land']); const T9 = seg('#s9-th', ['#s9-light', '#s9-dark', '#s9-sepia']);
+    const fileBox = rel(q('#s8-file')); const win8 = rel(q('#s8-file').offsetParent);
+    qa('.gr').forEach((el) => { el.dataset.h = rel(el).h; });
+    saved.forEach(([el, d, v]) => { el.style.display = d; el.style.visibility = v; });
+
+    // ---------- timeline ----------
+    const tl = gsap.timeline({ paused: true });
+    const NI = { immediateRender: false };
+    const ft = (sel, from, to, t, d = 0.4, ease = 'power2.out') => tl.fromTo(sel, from, Object.assign({ duration: d, ease }, NI, to), t);
+    const fin = (sel, t, d = 0.35, y = 0) => ft(sel, { opacity: 0, y }, { opacity: 1, y: 0 }, t, d, 'power3.out');
+    const fout = (sel, t, d = 0.3) => ft(sel, { opacity: 1 }, { opacity: 0 }, t, d, 'power2.in');
+    const type = (sel, text, t, cps = 22) => { const el = q(sel), o = { n: 0 }, d = text.length / cps;
+      tl.fromTo(o, { n: 0 }, Object.assign({ n: text.length, duration: d, ease: 'none', onUpdate: () => { el.textContent = text.slice(0, Math.round(o.n)); } }, NI), t); return t + d; };
+    const swap = (sel, a, b, t) => { const el = q(sel), o = { v: 0 };
+      tl.fromTo(o, { v: 0 }, Object.assign({ v: 1, duration: 0.01, ease: 'none', onUpdate: () => { el.textContent = o.v < 1 ? a : b; } }, NI), t); };
+    const caret = (sel, t0, t1) => { tl.fromTo(sel, { opacity: 0 }, Object.assign({ opacity: 1, duration: 0.01 }, NI), t0); tl.fromTo(sel, { opacity: 1 }, Object.assign({ opacity: 0, duration: 0.01 }, NI), t1); };
+    const grow = (sel, t, d = 0.4) => { const el = q(sel); gsap.set(el, { height: 0, opacity: 0 }); ft(el, { height: 0, opacity: 0 }, { height: +el.dataset.h, opacity: 1 }, t, d, 'power2.inOut'); };
+    const shrink = (sel, t, d = 0.4) => { const el = q(sel); ft(el, { height: +el.dataset.h, opacity: 1 }, { height: 0, opacity: 0 }, t, d, 'power2.inOut'); };
+    function pointer(sec, x, y) { const el = document.createElement('div'); el.className = 'ptr';
+      el.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 2l15 11h-8l-4 8z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      q(sec).appendChild(el); gsap.set(el, { x: x - 4, y: y - 3 }); return { el, sec, x, y }; }
+    const showP = (p, t) => fin(p.el, t, 0.3);
+    const mv = (p, to, t, d = 0.45) => { ft(p.el, { x: p.x - 4, y: p.y - 3 }, { x: to.x - 4, y: to.y - 3 }, t, d, 'power2.inOut'); p.x = to.x; p.y = to.y; };
+    const click = (p, t) => { const r = document.createElement('div'); r.className = 'ring'; r.style.left = p.x + 'px'; r.style.top = p.y + 'px'; q(p.sec).appendChild(r);
+      ft(r, { scale: 0.2, opacity: 0.6 }, { scale: 1, opacity: 0 }, t, 0.5, 'power2.out');
+      tl.fromTo(p.el, { scale: 1 }, Object.assign({ scale: 0.86, duration: 0.08, yoyo: true, repeat: 1, transformOrigin: '10% 10%' }, NI), t); };
+    const go = (p, to, t, d = 0.45) => { mv(p, to, t, d); click(p, t + d + 0.03); return t + d + 0.03; };
+    const env = (sec, start, dur, fadeIn = true) => { if (fadeIn) ft(sec, { opacity: 0 }, { opacity: 1 }, start, 0.45, 'power2.out'); fout(sec, start + dur - 0.4, 0.4);
+      if (q(sec + ' .cap')) ft(sec + ' .cap', { opacity: 0, x: -24 }, { opacity: 1, x: 0 }, start + 0.15, 0.6, 'power3.out'); };
+    const on = (sel, t) => ft(sel, { backgroundColor: 'rgba(220,234,253,0)' }, { backgroundColor: 'rgba(220,234,253,1)' }, t, 0.2);
+
+    // 1 · Title (0–6)
+    env('#s1', 0, 6, false);
+    fin('#s1-brand', 0.3, 0.6, 20); fin('#s1-t', 0.6, 0.7, 30);
+    ft('#s1-u', { width: 0 }, { width: 220 }, 1.2, 0.7, 'power3.inOut');
+    fin('#s1-sub', 1.5, 0.6, 16); fin('#s1-url', 2.0, 0.6, 16);
+
+    // 2 · Sign in → dashboard (6–14)
+    env('#s2', 6, 8);
+    let p = pointer('#s2', 1500, 820);
+    caret('#s2-ec', 6.6, 8.3); const e2 = type('#s2-email', 'alice+clerk_test@example.com', 6.7, 24);
+    showP(p, 7.2); go(p, P['#s2-cont'], Math.max(e2, 7.6) + 0.05);
+    fout('#s2-login', 9.0, 0.35); fin('#s2-dash', 9.1, 0.45); swap('#s2-url', 'ai-native-doc.onrender.com/login', 'ai-native-doc.onrender.com', 9.1);
+    fout(p.el, 9.0, 0.2);
+    tl.fromTo('#s2 .r', { opacity: 0, y: 12 }, Object.assign({ opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: 0.1 }, NI), 9.5);
+    tl.fromTo('#s2 .r2', { opacity: 0, y: 12 }, Object.assign({ opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: 0.1 }, NI), 10.1);
+    ['#s2-own', '#s2-shared'].forEach((s, i) => ft(s, { color: '#001d6b' }, { color: '#1b3fa3', yoyo: true, repeat: 1 }, 10.9 + i * 0.9, 0.45, 'sine.inOut'));
+
+    // 3 · Rich text (14–22)
+    env('#s3', 14, 8);
+    p = pointer('#s3', 1100, 700);
+    caret('#s3-c1', 14.4, 15.95); type('#s3-t1', 'Q3 launch plan', 14.5, 20);
+    swap('#s3-status', 'Saved', 'Saving', 14.5);
+    showP(p, 14.9); go(p, P['#s3-tb-h1'], 15.0, 0.5); on('#s3-tb-h1', 15.55);
+    ft('#s3-l1', { fontSize: 20, fontWeight: 400 }, { fontSize: 40, fontWeight: 700 }, 15.6, 0.35, 'power2.out');
+    ft('#s3-tb-h1', { backgroundColor: 'rgba(220,234,253,1)' }, { backgroundColor: 'rgba(220,234,253,0)' }, 16.0, 0.2);
+    caret('#s3-c2', 15.95, 18.15);
+    let e = type('#s3-t2a', 'We ship the editor on ', 16.0, 26); e = type('#s3-t2b', 'Friday', e, 26); type('#s3-t2c', '.', e, 26);
+    ft('#s3-fri', { backgroundSize: '0% 100%' }, { backgroundSize: '100% 100%' }, 17.1, 0.3, 'power2.out');
+    go(p, P['#s3-tb-b'], 17.15, 0.45); on('#s3-tb-b', 17.65);
+    ft('#s3-fri', { fontWeight: 400 }, { fontWeight: 700 }, 17.65, 0.25);
+    ft('#s3-fri', { backgroundSize: '100% 100%' }, { backgroundSize: '100% 0%' }, 18.05, 0.15);
+    ft('#s3-tb-b', { backgroundColor: 'rgba(220,234,253,1)' }, { backgroundColor: 'rgba(220,234,253,0)' }, 18.1, 0.2);
+    go(p, P['#s3-tb-ul'], 18.1, 0.4); on('#s3-tb-ul', 18.55);
+    const items = ['Real-time co-editing', 'Comments and history', 'Sharing by role'];
+    let ti = 18.6;
+    items.forEach((txt, i) => { fin('#s3-li' + (i + 1), ti - 0.05, 0.15); const end = type('#s3-t' + (i + 3), txt, ti, 28); caret('#s3-c' + (i + 3), ti - 0.05, i < 2 ? end + 0.05 : 21.6); ti = end + 0.08; });
+    swap('#s3-status', 'Saving', 'Saved', 21.0);
+
+    // 4 · Co-editing (22–30)
+    env('#s4', 22, 8);
+    ft('#s4-av-BO', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1 }, 22.5, 0.45, 'back.out(2)');
+    fin('#s4-ca', 22.7, 0.3, -6); fin('#s4-li4', 23.1, 0.3);
+    type('#s4-ta', ' Launch notes go out Monday.', 23.5, 11);
+    type('#s4-tb', 'Faster first paint', 23.8, 8.5);
+    swap('#s4-status', 'Saved', 'Saving', 23.5); swap('#s4-status', 'Saving', 'Saved', 26.8);
+
+    // 5 · Sharing (30–38)
+    env('#s5', 30, 8);
+    fin('#s5-dim', 30.35, 0.35); fin('#s5-modal', 30.45, 0.45, 24);
+    p = pointer('#s5', 1560, 980); showP(p, 30.9);
+    go(p, P.s5find, 31.0); fout('#s5-ph', 31.55, 0.05); caret('#s5-fc', 31.55, 32.15); type('#s5-ft', 'bob', 31.6, 10);
+    fin('#s5-mh', 32.0, 0.3); fin('#s5-mrow', 32.05, 0.35, 8);
+    go(p, P['#s5-role'], 32.25); fin('#s5-rmenu', 32.75, 0.25, -6);
+    mv(p, P['#s5-o2'], 33.0, 0.35); on('#s5-o2', 33.3); click(p, 33.45);
+    fout('#s5-rmenu', 33.5, 0.2); swap('#s5-rt', 'Can edit', 'Can comment', 33.5);
+    go(p, P['#s5-share'], 33.7, 0.4); fout('#s5-mh', 34.25, 0.2); fout('#s5-mrow', 34.25, 0.2); fin('#s5-bob', 34.35, 0.4, 10);
+    swap('#s5-ft', 'bob', '', 34.25); ft('#s5-ph', { opacity: 0 }, { opacity: 1 }, 34.25, 0.2);
+    go(p, P['#s5-gen'], 34.6, 0.45); fin('#s5-gmenu', 35.1, 0.25, -6);
+    mv(p, P['#s5-g1'], 35.4, 0.35); on('#s5-g1', 35.7); click(p, 35.85);
+    fout('#s5-gmenu', 35.9, 0.2); swap('#s5-gt', 'Restricted (only people added)', 'Anyone with the link can view', 35.9);
+    go(p, P['#s5-copy'], 36.15, 0.45); swap('#s5-ct', 'Copy link', 'Link copied', 36.65);
+
+    // 6 · Comments (38–46)
+    env('#s6', 38, 8);
+    p = pointer('#s6', 1300, 900); showP(p, 38.4);
+    mv(p, P.s6a, 38.5, 0.45);
+    mv(p, P.s6b, 39.0, 0.7);
+    ft('#s6-sel', { backgroundSize: '0% 100%' }, { backgroundSize: '100% 100%' }, 39.0, 0.7, 'power2.inOut');
+    swap('#s6-q', 'Select text in the document to comment on it.', 'Selected: “ship the editor on Friday”', 39.75);
+    go(p, P.s6in, 40.0, 0.45); fout('#s6-ph', 40.5, 0.05); caret('#s6-c', 40.5, 41.8);
+    type('#s6-t', 'Can we move this to Thursday?', 40.55, 26);
+    go(p, P['#s6-cos'], 41.8, 0.45);
+    ft('#s6-sel', { backgroundSize: '100% 100%' }, { backgroundSize: '100% 0%' }, 42.3, 0.2);
+    ft('#s6-hl', { backgroundColor: 'rgba(250,225,158,0)', boxShadow: 'inset 0 -2px 0 rgba(227,195,108,0)' }, { backgroundColor: 'rgba(250,225,158,1)', boxShadow: 'inset 0 -2px 0 rgba(227,195,108,1)' }, 42.35, 0.35);
+    swap('#s6-t', 'Can we move this to Thursday?', '', 42.35); ft('#s6-ph', { opacity: 0 }, { opacity: 1 }, 42.35, 0.2);
+    swap('#s6-q', 'Selected: “ship the editor on Friday”', 'Select text in the document to comment on it.', 42.35);
+    fout('#s6-empty', 42.35, 0.2); fin('#s6-th', 42.45, 0.45, 14);
+    grow('#s6-reply', 43.7, 0.45);
+
+    // 7 · Version history (46–54)
+    env('#s7', 46, 8);
+    p = pointer('#s7', 1200, 900); showP(p, 46.4);
+    go(p, P.s7in, 46.5, 0.45); fout('#s7-ph', 47.0, 0.05); caret('#s7-c', 47.0, 47.75); type('#s7-t', 'Before review', 47.05, 24);
+    go(p, P['#s7-save'], 47.7, 0.4);
+    grow('#s7-v2', 48.2, 0.4); fout('#s7-v1tag', 48.2, 0.2); swap('#s7-t', 'Before review', '', 48.2); ft('#s7-ph', { opacity: 0 }, { opacity: 1 }, 48.2, 0.2);
+    go(p, P['#s7-v1'], 48.8, 0.45); on('#s7-v1', 49.3);
+    fin('#s7-cbar', 49.35, 0.35, -10);
+    ft('#s7-del', { fontSize: 0, opacity: 0 }, { fontSize: 20, opacity: 1 }, 49.45, 0.35);
+    ['#s7-ins', '#s7-ins2'].forEach((s) => ft(s, { backgroundColor: 'rgba(223,243,223,0)', color: '#001d6b' }, { backgroundColor: 'rgba(223,243,223,1)', color: '#00490b' }, 49.45, 0.35));
+    go(p, P['#s7-restore'], 50.5, 0.4);
+    fout('#s7-cb1', 51.0, 0.2); fin('#s7-cb2', 51.1, 0.25);
+    go(p, P['#s7-confirm'], 51.6, 0.35);
+    ft('#s7-ins', { fontSize: 20, opacity: 1 }, { fontSize: 0, opacity: 0 }, 52.1, 0.4, 'power2.inOut');
+    ft('#s7-del', { backgroundColor: 'rgba(253,227,225,1)', color: '#76000c', textDecorationColor: 'rgba(118,0,12,1)' }, { backgroundColor: 'rgba(253,227,225,0)', color: '#001d6b', textDecorationColor: 'rgba(118,0,12,0)' }, 52.1, 0.4);
+    shrink('#s7-li4', 52.1, 0.45); fout('#s7-cbar', 52.2, 0.3);
+    ft('#s7-v1', { backgroundColor: 'rgba(220,234,253,1)' }, { backgroundColor: 'rgba(220,234,253,0)' }, 52.4, 0.3);
+    swap('#s7-status', 'Saved', 'Saving', 52.1); swap('#s7-status', 'Saving', 'Saved', 52.9);
+
+    // 8 · Import, attachments, export, page setup, print (54–63)
+    env('#s8', 54, 9);
+    p = pointer('#s8', 1100, 900); showP(p, 54.3);
+    go(p, P['#s8-import'], 54.4, 0.45); fin('#s8-tip1', 54.9, 0.25); fout('#s8-tip1', 55.9, 0.2);
+    const fx = (pt) => ({ x: pt.x - win8.l - fileBox.w / 2, y: pt.y - win8.t - fileBox.h / 2 });
+    gsap.set('#s8-file', { left: 0, top: 0, x: fx(P.s8file).x, y: fx(P.s8file).y + 40 });
+    ft('#s8-file', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1 }, 55.15, 0.25);
+    ft('#s8-file', { x: fx(P.s8file).x, y: fx(P.s8file).y + 40 }, { x: fx(P.s8drop).x + 120, y: fx(P.s8drop).y + 20 }, 55.35, 0.55, 'power2.inOut');
+    fout('#s8-file', 55.85, 0.2); grow('#s8-imp', 55.85, 0.45);
+    go(p, P['#s8-attach'], 56.4, 0.4); fin('#s8-dim', 56.85, 0.25); fin('#s8-att', 56.9, 0.35, 18);
+    go(p, P['#s8-up'], 57.3, 0.4); grow('#s8-f2', 57.85, 0.35);
+    fout('#s8-att', 58.45, 0.2); fout('#s8-dim', 58.45, 0.2);
+    go(p, P['#s8-export'], 58.7, 0.4); fin('#s8-dl', 59.2, 0.3, 12); fout('#s8-dl', 60.3, 0.25);
+    go(p, P['#s8-pdf'], 59.6, 0.3); fin('#s8-tip2', 59.95, 0.25); fout('#s8-tip2', 60.75, 0.2);
+    go(p, P['#s8-setup'], 60.75, 0.35); fin('#s8-pop', 61.15, 0.25, -6);
+    gsap.set('#s8-th1', { x: T8a[0].x, width: T8a[0].w }); gsap.set('#s8-th2', { x: T8b[0].x, width: T8b[0].w });
+    go(p, P['#s8-land'], 61.4, 0.35);
+    ft('#s8-th2', { x: T8b[0].x, width: T8b[0].w }, { x: T8b[1].x, width: T8b[1].w }, 61.8, 0.3, 'power3.inOut');
+    fout('#s8-pop', 62.15, 0.2);
+    go(p, P['#s8-print'], 62.05, 0.3); fin('#s8-tip3', 62.4, 0.2);
+
+    // 9 · Themes (63–71)
+    env('#s9', 63, 8);
+    const TH = {
+      light: { '--paper': '#ffffff', '--surface': '#ffffff', '--ink': '#001d6b', '--sec': '#364865', '--accent': '#1b3fa3', '--on': '#ffffff', '--tint': '#dceafd', '--border': 'rgba(0,0,0,0.08)', '--em': '#d4d4d4', '--chrome': '#eaeef5', '--stage': '#f4f7fc', '--dots': '#cfd5df' },
+      dark: { '--paper': '#000000', '--surface': '#0a0a0a', '--ink': '#f5f5f5', '--sec': '#b8b8b8', '--accent': '#ffffff', '--on': '#000000', '--tint': '#1f1f1f', '--border': 'rgba(255,255,255,0.1)', '--em': '#525252', '--chrome': '#111111', '--stage': '#000000', '--dots': '#3a3a3a' },
+      sepia: { '--paper': '#f4ecd8', '--surface': '#faf3e5', '--ink': '#3a2a1e', '--sec': '#624e3a', '--accent': '#75401f', '--on': '#fff8ea', '--tint': '#ebddc1', '--border': 'rgba(0,0,0,0.08)', '--em': '#d4c4a4', '--chrome': '#e9dfc8', '--stage': '#efe6d0', '--dots': '#cbbd9f' },
+    };
+    gsap.set('#s9', TH.light);
+    gsap.set('#s9-th', { x: T9[0].x, width: T9[0].w });
+    p = pointer('#s9', 1500, 900); showP(p, 63.4);
+    go(p, P['#s9-acct'], 63.5, 0.45); fin('#s9-pop', 64.0, 0.3, -6);
+    go(p, P['#s9-dark'], 64.4, 0.35);
+    ft('#s9-th', { x: T9[0].x, width: T9[0].w }, { x: T9[1].x, width: T9[1].w }, 64.8, 0.3, 'power3.inOut');
+    ft('#s9', TH.light, TH.dark, 64.85, 0.6, 'power2.inOut');
+    go(p, P['#s9-sepia'], 66.8, 0.35);
+    ft('#s9-th', { x: T9[1].x, width: T9[1].w }, { x: T9[2].x, width: T9[2].w }, 67.2, 0.3, 'power3.inOut');
+    ft('#s9', TH.dark, TH.sepia, 67.25, 0.6, 'power2.inOut');
+
+    // 10 · Closing card (71–78)
+    env('#s10', 71, 7);
+    tl.fromTo('#s10 .e', { opacity: 0, y: 18 }, Object.assign({ opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.35 }, NI), 71.4);
+    const n = { v: 0 }, nEl = q('#s10-n');
+    tl.fromTo(n, { v: 0 }, Object.assign({ v: 123, duration: 1.1, ease: 'power2.out', onUpdate: () => { nEl.textContent = Math.round(n.v); } }, NI), 72.5);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines.main = tl;
+  }
+
+  document.fonts.load('600 20px Inter').then(() => document.fonts.ready).then(measureAndBuild);
+})();
+</script>
+</body>
+</html>
