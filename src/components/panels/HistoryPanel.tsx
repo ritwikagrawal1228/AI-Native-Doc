@@ -115,12 +115,10 @@ export default function HistoryPanel({ docId, role, editor, previewHost }: Props
   </VStack>;
 
   return <VStack gap={3} className={styles.panel}>
-    {writable ? <form className={styles.composer} onSubmit={(event) => { event.preventDefault(); if (editor && !busy) void save(); }}>
+    {writable ? <form className={styles.historyComposer} onSubmit={(event) => { event.preventDefault(); if (editor && !busy) void save(); }}>
       <label htmlFor="version-message">Save a named version</label>
-      <HStack gap={2} className={styles.formRow}>
-        <TextInput id="version-message" label="Save a named version" isLabelHidden placeholder="What changed?" value={message} onChange={setMessage} isDisabled={busy} />
-        <Button label="Save version" type="submit" variant="primary" isDisabled={busy || !editor} />
-      </HStack>
+      <TextInput id="version-message" label="Save a named version" isLabelHidden placeholder="What changed?" value={message} onChange={setMessage} isDisabled={busy} />
+      <Button label="Save version" type="submit" variant="primary" isDisabled={busy || !editor} />
       <Text type="supporting">Edits are saved automatically. Save a named version to compare or restore it later.</Text>
     </form> : <Text type="supporting">Only editors can save or restore versions. Click any version to compare it with the current text.</Text>}
     {(busy || feedback) && <Text role="status">{busy ? "Saving version…" : feedback}</Text>}
