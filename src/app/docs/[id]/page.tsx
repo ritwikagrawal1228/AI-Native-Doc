@@ -1,9 +1,11 @@
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { DocumentWorkspace } from "@/components/doc/DocumentWorkspace";
 import { getCurrentUser } from "@/lib/auth";
 import { DocError, getDoc } from "@/lib/docs";
 
 export default async function DocumentPage({ params }: PageProps<"/docs/[id]">) {
+  await connection();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 

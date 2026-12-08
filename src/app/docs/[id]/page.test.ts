@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { DocError, getDoc } from "@/lib/docs";
 import DocumentPage from "./page";
 
+vi.mock("next/server", () => ({ connection: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("@/lib/auth", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/docs", { spy: true });
 vi.mock("@/components/doc/DocumentWorkspace", () => ({ DocumentWorkspace: vi.fn() }));
