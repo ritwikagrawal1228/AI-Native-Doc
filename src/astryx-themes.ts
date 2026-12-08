@@ -5,6 +5,7 @@
 
 import {docsTheme as _astryxTheme0} from "./themes/docs/docs.js";
 import "./themes/docs/docs.css";
+import "./themes/docs/docs.fonts.css";
 
 export const themes = {
   "docs": _astryxTheme0,
