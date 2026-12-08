@@ -75,3 +75,13 @@ Restoring a version applies its content in the restoring client, which syncs it 
 - Email invitations with a link that grants a role.
 - A mobile layout pass (the 390px view is rough today).
 - Export to `.docx`, to match the import formats.
+
+## Added after the first build
+
+- **Link access**: `documents.link_access` (none, viewer, commenter, editor). `getDocRole()` in `src/lib/access.ts` returns the higher of a person's share role and the link role, so the same single gate covers routes and the WebSocket server. A link role never grants share or delete. Link visitors must be signed in.
+- **Attachments**: an `attachments` table holds the file bytes (2 MB cap) with the document id. List and download need read access, upload and delete need edit access, and an attachment is always looked up by its id together with the document id.
+- **Import into an open document**: `POST /api/docs/:id/import` parses the file with the same importer as new-document import and returns HTML; the client inserts it through the live editor, so it syncs through Yjs like typing.
+- **Comment highlights**: ProseMirror decorations computed from each open thread's quoted text. Nothing is written into the document. A highlight is lost if the quoted text itself is edited.
+- **Automatic versions**: the document page saves a version when an editor leaves it (tab hidden, page closed, navigation). The server skips the save when nothing changed since the last version.
+- **Local demo sign-in**: when `CLERK_SECRET_KEY` is empty and `NODE_ENV` is not `production`, `/login` offers three demo people and sets an httpOnly cookie that `getCurrentUser()` and the WebSocket auth both read. In production without Clerk keys the app fails to start serving pages; it never falls back to demo sign-in.
+- **Page setup, print and PDF**: page size and orientation are kept per browser in localStorage and drive both the on-screen paper and the `@page` print rule. PDF export uses the browser print dialog.
