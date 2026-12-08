@@ -1,8 +1,8 @@
+import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { ThemeProvider } from "@/theme-provider";
 import { themeBootScript } from "@/themes/docs/preference";
-import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Docs",
