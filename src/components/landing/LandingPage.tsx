@@ -5,6 +5,7 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { HStack, Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
 import { Link } from "@astryxdesign/core/Link";
 import { Heading, Text } from "@astryxdesign/core/Text";
+import { Play } from "lucide-react";
 import { LandingDemos } from "./LandingDemos";
 import styles from "./landing.module.css";
 
@@ -30,7 +31,7 @@ export function LandingPage() {
           <HStack as="header" hAlign="between" vAlign="center">
             <Link href="/" type="large" weight="semibold" color="primary">Docs</Link>
             <HStack as="nav" gap={2} aria-label="Account">
-              <Button label="Watch demo" href="/walkthrough.mp4" target="_blank" variant="ghost" />
+              <Button label="Watch demo" href="#walkthrough" variant="secondary" icon={<Play size={16} />} />
               <Button label="Sign in" href="/login" variant="ghost" />
               <Button label="Get started" href="/signup" variant="primary" />
             </HStack>
@@ -50,6 +51,12 @@ export function LandingPage() {
                 <Button label="Try the demo" href="/login" variant="primary" />
                 <Button label="See how it works" href="#how-it-works" />
               </HStack>
+            </VStack>
+
+            <VStack as="section" gap={3} id="walkthrough" aria-labelledby="walkthrough-title">
+              <Heading level={2} id="walkthrough-title">Watch the 78-second walkthrough</Heading>
+              <video className={styles.video} src="/walkthrough.mp4" controls preload="metadata" playsInline
+                aria-label="Walkthrough video of Docs: editing, co-editing, sharing, comments, history and themes" />
             </VStack>
 
             <VStack as="figure" className={styles.preview} role="img"

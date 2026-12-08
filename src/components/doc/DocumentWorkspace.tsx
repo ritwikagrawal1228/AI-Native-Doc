@@ -6,7 +6,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { HStack, Layout, LayoutContent, LayoutPanel, VStack } from "@astryxdesign/core/Layout";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { ArrowLeft, Download, FileCog, FileText, FileUp, History, MessageSquare, Paperclip, Printer, UserPlus, X } from "lucide-react";
+import { ArrowLeft, Download, FileCog, FileText, FileUp, History, MessageSquare, Paperclip, Play, Printer, UserPlus, X } from "lucide-react";
 import AttachmentsDialog from "@/components/panels/AttachmentsDialog";
 import { Popover } from "@astryxdesign/core/Popover";
 import { Text } from "@astryxdesign/core/Text";
@@ -196,6 +196,8 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
               </Popover>
               <Button label="Print" tooltip="Print" variant="secondary" icon={<Printer size={16} />} size={size} isIconOnly
                 onClick={() => window.print()} />
+              <Button label="Watch demo" tooltip="Watch the walkthrough video" variant="secondary" icon={<Play size={16} />} size={size} isIconOnly
+                href="/walkthrough.mp4" target="_blank" />
               <DashboardAccount user={user} />
             </HStack>
           </HStack>

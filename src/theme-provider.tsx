@@ -1,7 +1,7 @@
 "use client";
 
 import { LinkProvider } from "@astryxdesign/core/Link";
-import { Selector } from "@astryxdesign/core/Selector";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Theme } from "@astryxdesign/core/theme";
 import NextLink from "next/link";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -64,14 +64,8 @@ export function ThemeSwitcher() {
   const state = useContext(ModeContext);
   if (!state) throw new Error("ThemeSwitcher requires ThemeProvider");
   return (
-    <Selector
-      label="Color theme"
-      isLabelHidden
-      size="sm"
-      variant="ghost"
-      value={state.mode}
-      options={themeModes.map(value => ({ value, label: value[0].toUpperCase() + value.slice(1) }))}
-      onChange={value => state.change(themeMode(value))}
-    />
+    <SegmentedControl label="Color theme" size="sm" value={state.mode} onChange={value => state.change(themeMode(value))}>
+      {themeModes.map(value => <SegmentedControlItem key={value} value={value} label={value[0].toUpperCase() + value.slice(1)} />)}
+    </SegmentedControl>
   );
 }

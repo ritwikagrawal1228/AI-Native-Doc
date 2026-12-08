@@ -6,7 +6,7 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { Popover } from "@astryxdesign/core/Popover";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChevronDown, FileText } from "lucide-react";
+import { ChevronDown, FileText, Play } from "lucide-react";
 import styles from "./dashboard/dashboard.module.css";
 import { Text } from "@astryxdesign/core/Text";
 import { UserButton, useClerk } from "@clerk/nextjs";
@@ -85,7 +85,7 @@ export function AppHeader({ user, children, search }: { user: User; children?: R
         </Link>
         {search}
         <HStack className={styles.account} gap={2} vAlign="center">
-          <Button label="Watch demo" href="/walkthrough.mp4" target="_blank" variant="ghost" />
+          <Button label="Watch demo" href="/walkthrough.mp4" target="_blank" variant="secondary" icon={<Play size={16} />} />
           <DashboardAccount user={user} />
         </HStack>
       </HStack>
@@ -100,7 +100,7 @@ export function AppHeader({ user, children, search }: { user: User; children?: R
         </HStack>
       )}
       <HStack gap={2} vAlign="center">
-        <Button label="Watch demo" href="/walkthrough.mp4" target="_blank" variant="ghost" />
+        <Button label="Watch demo" href="/walkthrough.mp4" target="_blank" variant="secondary" icon={<Play size={16} />} />
         <Text type="label">{user.name}</Text>
         <ThemeSwitcher />
         {local ? <DashboardAccount user={user} /> : <Suspense><UserButton /></Suspense>}

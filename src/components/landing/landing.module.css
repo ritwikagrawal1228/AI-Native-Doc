@@ -146,3 +146,9 @@
 @keyframes dotDrift { to { background-position: 1.375rem 2.75rem; } }
 @keyframes glowDrift { to { background-position: 85% 45%, 10% 20%; } }
 @media (prefers-reduced-motion: reduce) { .frame::before, .frame::after { animation: none; } }
+
+.video {
+  inline-size: 100%; aspect-ratio: 16 / 9; display: block;
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-container);
+  background: var(--color-background-surface); box-shadow: var(--shadow-medium, none);
+}
