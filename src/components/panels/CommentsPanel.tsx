@@ -13,10 +13,12 @@ import { MAX_COMMENT_LENGTH, type CommentThread, type Role, type User } from "@/
 import { errorMessage, usePanelData } from "./usePanelData";
 import { Timestamp } from "@astryxdesign/core/Timestamp";
 import styles from "./panel.module.css";
+import { selectCommentThread, setCommentThreads } from "@/components/editor/commentHighlights";
 
-type Props = { docId: string; role: Role; user: User; editor: Editor | null; focusRequest?: number };
+type Props = { docId: string; role: Role; user: User; editor: Editor | null; focusRequest?: number;
+  selected?: string | null; onSelect?: (id: string) => void };
 
-export default function CommentsPanel({ docId, role, user, editor, focusRequest }: Props) {
+export default function CommentsPanel({ docId, role, user, editor, focusRequest, selected = null, onSelect }: Props) {
   const path = `/api/docs/${encodeURIComponent(docId)}/comments`;
   const { data, error, refresh } = usePanelData<{ threads: CommentThread[] }>(path, 5000);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -42,6 +44,12 @@ export default function CommentsPanel({ docId, role, user, editor, focusRequest 
     return () => { editor.off("selectionUpdate", updateSelection); };
   }, [editor]);
   useEffect(() => { if (focusRequest) input.current?.focus(); }, [focusRequest]);
+  useEffect(() => { if (editor && data) setCommentThreads(editor, data.threads); }, [editor, data]);
+  const loaded = !!data;
+  useEffect(() => {
+    if (editor) selectCommentThread(editor, selected);
+    if (selected && loaded) document.getElementById(`comment-thread-${selected}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [editor, selected, loaded]);
 
   async function change(method: string, id?: string, json?: object) {
     setBusy(true);
@@ -72,13 +80,16 @@ export default function CommentsPanel({ docId, role, user, editor, focusRequest 
   }
 
   function thread(item: CommentThread) {
-    return <VStack key={item.id} as="article" gap={2} className={styles.thread}>
+    return <VStack key={item.id} as="article" gap={2} className={styles.thread} id={`comment-thread-${item.id}`}
+      aria-current={selected === item.id || undefined}>
       <HStack gap={2} vAlign="center">
         <Avatar name={item.authorName} size={28} />
         <VStack gap={0}><Text weight="semibold">{item.authorName}</Text><Timestamp hasTooltip={false} format="relative_short" value={item.createdAt} /></VStack>
       </HStack>
       {item.quote ? <blockquote className={styles.quoted}>{item.quote}</blockquote> :
         <Text type="supporting">General comment</Text>}
+      {item.quote && !item.resolved && onSelect &&
+        <Button label="Show in document" size="sm" variant="ghost" onClick={() => onSelect(item.id)} />}
       <Text className={styles.bodyText}>{item.body}</Text>
       {item.replies.map((reply) => <HStack key={reply.id} gap={2} className={styles.reply}>
         <Avatar name={reply.authorName} size={20} />

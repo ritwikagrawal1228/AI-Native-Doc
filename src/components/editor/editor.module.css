@@ -59,6 +59,8 @@
 .sheet h1 { font-size: 2em; }
 .sheet h2 { font-size: 1.55em; }
 .sheet h3 { font-size: 1.25em; }
+.comment { background-color: var(--color-background-yellow); color: var(--color-text-primary); cursor: pointer; }
+.commentActive { box-shadow: inset 0 calc(var(--border-width) * -2) var(--color-border-yellow); outline: var(--border-width) solid var(--color-border-yellow); }
 .sheet :global(.collaboration-carets__caret) { position: relative; border-inline-start: medium solid; pointer-events: none; }
 .sheet :global(.collaboration-carets__label) {
   position: absolute; bottom: 100%; inset-inline-start: 0; padding-inline: var(--spacing-1);

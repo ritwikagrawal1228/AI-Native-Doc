@@ -42,6 +42,7 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
   const [toolbarHost, setToolbarHost] = useState<HTMLElement | null>(null);
   const [previewHost, setPreviewHost] = useState<HTMLElement | null>(null);
   const [focusComment, setFocusComment] = useState(0);
+  const [thread, setThread] = useState<string | null>(null);
   const [panel, setPanel] = useState<"Comments" | "History" | null>(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
   const editable = role === "owner" || role === "editor";
@@ -70,7 +71,7 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
         <IconButton label="Close panel" icon={<X size={17} />} variant="ghost" size="sm" onClick={() => setPanel(null)} />
       </HStack>
       {panel === "Comments" ? (
-        <CommentsPanel docId={docId} role={role} user={user} editor={editor} focusRequest={focusComment} />
+        <CommentsPanel docId={docId} role={role} user={user} editor={editor} focusRequest={focusComment} selected={thread} onSelect={setThread} />
       ) : (
         <HistoryPanel docId={docId} role={role} editor={editor} previewHost={previewHost} />
       )}
@@ -122,7 +123,8 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
           <LayoutContent role="main" padding={0}>
             <section className={styles.liveEditor} aria-label="Current document">
               <CollabEditor docId={docId} user={user} role={role} onReady={setEditor} onStatus={setStatus}
-                toolbarHost={toolbarHost} onComment={() => { setPanel("Comments"); setFocusComment((n) => n + 1); }} />
+                toolbarHost={toolbarHost} onComment={() => { setPanel("Comments"); setFocusComment((n) => n + 1); }}
+                onThread={(id) => { setPanel("Comments"); setThread(id); }} />
             </section>
             <section ref={setPreviewHost} className={styles.previewHost} aria-label="Version preview" />
           </LayoutContent>

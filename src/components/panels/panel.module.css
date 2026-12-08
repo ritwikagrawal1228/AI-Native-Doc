@@ -32,7 +32,7 @@
 .resolved article { margin-top: var(--spacing-2); }
 .versions ul, .versions ol { display: grid; gap: var(--spacing-2); }
 .versions li { padding: var(--spacing-2) var(--spacing-3); }
-.versions li:has([aria-current="true"]), .versions li[aria-current="true"] { border-color: var(--color-accent); background: var(--color-accent-muted); }
+.versions li:has([aria-current="true"]), .versions li[aria-current="true"], .thread[aria-current="true"] { border-color: var(--color-accent); background: var(--color-accent-muted); }
 .versions code, .comparison code { color: var(--color-text-accent); font-weight: var(--font-weight-semibold); }
 .latest { color: var(--color-text-accent); font-size: .7rem; font-weight: var(--font-weight-semibold); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-full); padding-inline: var(--spacing-1); }
 .byline time { margin-inline-start: auto; }

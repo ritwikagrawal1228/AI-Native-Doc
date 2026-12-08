@@ -10,10 +10,12 @@ import CollaborationCaret from "@tiptap/extension-collaboration-caret";
 import Underline from "@tiptap/extension-underline";
 import { Editor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { COLLAB_PATH, type Role, type User } from "@/lib/types";
+import { COLLAB_PATH, type CommentThread, type Role, type User } from "@/lib/types";
+import { usePanelData } from "@/components/panels/usePanelData";
 import { createPortal } from "react-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { MessageSquare } from "lucide-react";
+import { CommentHighlights, setCommentThreads } from "./commentHighlights";
 import { EditorToolbar } from "./EditorToolbar";
 import styles from "./editor.module.css";
 
@@ -24,6 +26,7 @@ interface Props {
   user: User;
   role: Role;
   onComment?: () => void;
+  onThread?: (id: string) => void;
   toolbarHost?: HTMLElement | null;
   onReady?: (editor: Editor) => void;
   onStatus?: (status: Status) => void;
@@ -33,7 +36,7 @@ export function CollabEditor(props: Props) {
   return <EditorSession key={JSON.stringify([props.docId, props.user.id])} {...props} />;
 }
 
-function EditorSession({ docId, user, role, onReady, onStatus, onComment, toolbarHost }: Props) {
+function EditorSession({ docId, user, role, onReady, onStatus, onComment, onThread, toolbarHost }: Props) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [peers, setPeers] = useState<{ clientId: number; name: string; color: string }[]>([]);
   const [serverReadOnly, setServerReadOnly] = useState(false);
@@ -43,6 +46,8 @@ function EditorSession({ docId, user, role, onReady, onStatus, onComment, toolba
   const canEdit = useEffectEvent(() => role === "owner" || role === "editor");
   const ready = useEffectEvent((instance: Editor) => onReady?.(instance));
   const reportStatus = useEffectEvent((state: Status) => onStatus?.(state));
+  const threadClicked = useEffectEvent((id: string) => onThread?.(id));
+  const { data: comments } = usePanelData<{ threads: CommentThread[] }>(`/api/docs/${encodeURIComponent(docId)}/comments`, 5000);
 
   useEffect(() => {
     let instance: Editor | undefined;
@@ -79,6 +84,7 @@ function EditorSession({ docId, user, role, onReady, onStatus, onComment, toolba
               Underline,
               Collaboration.configure({ document: provider.document }),
               CollaborationCaret.configure({ provider, user: { name: user.name, color: user.color } }),
+              CommentHighlights.configure({ onSelect: threadClicked }),
             ],
             editorProps: { attributes: { "aria-label": "Document body", "aria-multiline": "true" } },
           });
@@ -107,6 +113,7 @@ function EditorSession({ docId, user, role, onReady, onStatus, onComment, toolba
   useEffect(() => {
     editor?.setEditable(editable, false);
   }, [editor, editable]);
+  useEffect(() => { if (editor && comments) setCommentThreads(editor, comments.threads); }, [editor, comments]);
 
   const showPeers = peers.length > 0 && status !== "offline";
   const ribbon = ((editor && (editable || (role === "commenter" && onComment))) || showPeers) && !denied && (
