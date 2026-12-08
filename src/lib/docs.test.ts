@@ -42,7 +42,9 @@ let docId: string;
 
 beforeAll(async () => {
   const db = await getDb();
-  await db.insert(schema.users).values(Object.values(people).map((u) => ({ ...u, passwordHash: "x" })));
+  await db.insert(schema.users).values(Object.values(people));
+  // Clerk now owns accounts (no start-up seed), so the share target is created here.
+  await db.insert(schema.users).values({ id: "carol", name: "Carol Diaz", email: "carol@example.com", color: "#0f766e" });
 });
 
 beforeEach(async () => {

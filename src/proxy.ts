@@ -1,13 +1,20 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { userFromToken } from "@/lib/session";
-import { SESSION_COOKIE } from "@/lib/types";
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
 
-// Signed-out page visits go to /login. API routes answer 401 themselves.
-export async function proxy(request: NextRequest) {
-  if (await userFromToken(request.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
-  return NextResponse.redirect(new URL("/login", request.url));
-}
+const isPublic = createRouteMatcher(["/login(.*)", "/signup(.*)", "/api(.*)"]);
+
+// Signed-out page visits go to /login. API routes answer 401 JSON themselves.
+export default clerkMiddleware(async (auth, req) => {
+  if (isPublic(req)) return;
+  const { userId } = await auth();
+  if (!userId) return NextResponse.redirect(new URL("/login", req.url));
+});
 
 export const config = {
-  matcher: ["/((?!(?:login|signup|api|collab)(?:/|$)|_next/static|_next/image|favicon\\.ico$|.*\\.[^/]+$).*)"],
+  matcher: [
+    // Skip Next.js internals and static files.
+    "/((?!_next|collab|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    // Always run for API routes, so auth() works in route handlers.
+    "/(api|trpc)(.*)",
+  ],
 };
