@@ -3,6 +3,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { UserButton } from "@clerk/nextjs";
 import { Suspense, type ReactNode } from "react";
+import { ThemeSwitcher } from "@/theme-provider";
 import type { User } from "@/lib/types";
 
 export function AppHeader({ user, children }: { user: User; children?: ReactNode }) {
@@ -16,6 +17,7 @@ export function AppHeader({ user, children }: { user: User; children?: ReactNode
       )}
       <HStack gap={2} vAlign="center">
         <Text type="label">{user.name}</Text>
+        <ThemeSwitcher />
         <Suspense><UserButton /></Suspense>
       </HStack>
     </HStack>
