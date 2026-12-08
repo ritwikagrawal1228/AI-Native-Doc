@@ -1,6 +1,8 @@
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
+import { LocalAuthProvider } from "@/components/LocalAuthContext";
+import { isLocalAuth } from "@/lib/localAuth";
 import { ThemeProvider } from "@/theme-provider";
 import { themeBootScript } from "@/themes/docs/preference";
 
@@ -16,6 +18,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
       <body>
+        {isLocalAuth() ? (
+          <LocalAuthProvider><ThemeProvider>{children}</ThemeProvider></LocalAuthProvider>
+        ) : (
         <ClerkProvider
           localization={{ signIn: { start: { title: "Sign in to Docs" } } }}
           appearance={{
@@ -42,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           <ThemeProvider>{children}</ThemeProvider>
         </ClerkProvider>
+        )}
       </body>
     </html>
   );

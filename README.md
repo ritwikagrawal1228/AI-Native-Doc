@@ -73,7 +73,7 @@ If Clerk asks for an email code for these test addresses, the code is `424242`.
 
 ## Run locally (one command)
 
-Prerequisites: Node 22 (the Dockerfile uses `node:22-slim`) and npm, plus a free Clerk application.
+Prerequisites: Node 22 (the Dockerfile uses `node:22-slim`) and npm. Clerk keys are optional locally and required in production.
 
 ```bash
 npm run local
@@ -87,7 +87,9 @@ This runs `scripts/local.mjs`, which:
 
 It serves http://localhost:3000 (set `PORT` to change it).
 
-On first run, stop the server, then fill in two values in `.env.local` from your Clerk dashboard (https://dashboard.clerk.com, your application, API keys):
+Without Clerk keys (a fresh clone, no env edits) the app uses a local demo sign-in: `/login` shows "Continue as Alice / Bob / Carol", and those three people are created in the local database on first use. Use a normal and a private window to be two people at once. Demo sign-in only turns on when `CLERK_SECRET_KEY` is empty and `NODE_ENV` is not `production`; a production run without Clerk keys fails instead of falling back to it.
+
+To use real Clerk sign-in locally, stop the server, then fill in two values in `.env.local` from your Clerk dashboard (https://dashboard.clerk.com, your application, API keys):
 
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
 - `CLERK_SECRET_KEY`

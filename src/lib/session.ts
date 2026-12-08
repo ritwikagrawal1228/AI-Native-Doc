@@ -1,6 +1,7 @@
 import { createClerkClient, verifyToken, type User as ClerkUser } from "@clerk/backend";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "./db";
+import { isLocalAuth, localUserFor, localUserIdFromCookieHeader } from "./localAuth";
 import type { User } from "./types";
 
 // No Next.js imports here: the WebSocket server uses this file too.
@@ -60,6 +61,11 @@ export async function userFromCookieHeader(
   verify: TokenVerifier = verifySessionToken,
   fetchUser: UserFetcher = fetchClerkUser,
 ): Promise<User | null> {
+  // Demo sign-in (no Clerk keys, not production). Injected verifiers (tests) keep the Clerk path.
+  if (verify === verifySessionToken && isLocalAuth()) {
+    const local = localUserFor(localUserIdFromCookieHeader(cookieHeader));
+    return local ? upsertUser(local) : null;
+  }
   const pair = cookieHeader
     ?.split(";")
     .map((c) => c.trim())

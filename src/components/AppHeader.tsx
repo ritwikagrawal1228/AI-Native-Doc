@@ -10,12 +10,39 @@ import { ChevronDown, FileText } from "lucide-react";
 import styles from "./dashboard/dashboard.module.css";
 import { Text } from "@astryxdesign/core/Text";
 import { UserButton, useClerk } from "@clerk/nextjs";
-import { Suspense, useState, type ReactNode } from "react";
+import { Suspense, useContext, useState, type ReactNode } from "react";
 import { ThemeSwitcher } from "@/theme-provider";
+import { LocalAuthContext } from "@/components/LocalAuthContext";
 import type { User } from "@/lib/types";
 
+// Demo sign-in has no ClerkProvider, so no Clerk hook may run: each mode gets its own component.
 export function DashboardAccount({ user }: { user: User }) {
+  return useContext(LocalAuthContext) ? <LocalAccount user={user} /> : <ClerkAccount user={user} />;
+}
+
+function ClerkAccount({ user }: { user: User }) {
   const clerk = useClerk();
+  return (
+    <AccountMenu user={user} onManage={() => clerk.openUserProfile()} signOut={async () => {
+      // Hard navigation: Clerk's own client-side redirect could hang on the document page.
+      const toLogin = () => window.location.assign("/login");
+      await Promise.race([clerk.signOut(toLogin), new Promise((resolve) => setTimeout(resolve, 4000))]);
+      toLogin();
+    }} />
+  );
+}
+
+function LocalAccount({ user }: { user: User }) {
+  return (
+    <AccountMenu user={user} signOut={async () => {
+      const res = await fetch("/api/local-auth", { method: "DELETE" });
+      if (!res.ok) throw new Error("Sign out failed");
+      window.location.assign("/login");
+    }} />
+  );
+}
+
+function AccountMenu({ user, onManage, signOut }: { user: User; onManage?: () => void; signOut: () => Promise<void> }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   return (
@@ -24,16 +51,13 @@ export function DashboardAccount({ user }: { user: User }) {
         <Text weight="semibold">{user.name}</Text>
         <Text type="supporting" color="secondary">{user.email}</Text>
         <ThemeSwitcher />
-        <Button label="Manage account" variant="ghost" onClick={() => {
+        {onManage && <Button label="Manage account" variant="ghost" onClick={() => {
           setOpen(false);
-          clerk.openUserProfile();
-        }} />
+          onManage();
+        }} />}
         <Button label="Sign out" variant="ghost" clickAction={async () => {
           try {
-            // Hard navigation: Clerk's own client-side redirect could hang on the document page.
-            const toLogin = () => window.location.assign("/login");
-            await Promise.race([clerk.signOut(toLogin), new Promise((resolve) => setTimeout(resolve, 4000))]);
-            toLogin();
+            await signOut();
           } catch {
             setError("Sign out failed. Please try again.");
           }
@@ -52,6 +76,7 @@ export function DashboardAccount({ user }: { user: User }) {
 }
 
 export function AppHeader({ user, children, search }: { user: User; children?: ReactNode; search?: ReactNode }) {
+  const local = useContext(LocalAuthContext);
   if (search) {
     return (
       <HStack as="header" className={styles.header} gap={3} wrap="wrap" vAlign="center">
@@ -78,7 +103,7 @@ export function AppHeader({ user, children, search }: { user: User; children?: R
         <Button label="Watch demo" href="/walkthrough.mp4" target="_blank" variant="ghost" />
         <Text type="label">{user.name}</Text>
         <ThemeSwitcher />
-        <Suspense><UserButton /></Suspense>
+        {local ? <DashboardAccount user={user} /> : <Suspense><UserButton /></Suspense>}
       </HStack>
     </HStack>
   );

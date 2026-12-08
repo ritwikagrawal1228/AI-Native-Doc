@@ -47,6 +47,38 @@ export function DemoAccounts() {
   );
 }
 
+/** Demo sign-in (no Clerk keys, not production): one button per seeded person. */
+export function LocalSignIn({ people }: { people: { key: string; name: string; email: string }[] }) {
+  const [error, setError] = useState("");
+  return (
+    <VStack as="section" gap={2} className={styles.demos} aria-label="Demo sign-in">
+      <Text as="h2" weight="semibold">Sign in to Docs</Text>
+      <Text type="supporting">Local demo mode: no Clerk keys are set, so pick a person.</Text>
+      {people.map(({ key, name, email }) => (
+        <Button key={key} variant="ghost" className={styles.copy} label={`Continue as ${name.split(" ")[0]}`}
+          clickAction={async () => {
+            const res = await fetch("/api/local-auth", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ user: key }),
+            });
+            if (res.ok) window.location.assign("/");
+            else setError("Sign in failed. Please try again.");
+          }}>
+          <HStack as="span" gap={2} vAlign="center" className={styles.copyContent}>
+            <Avatar name={name} as="span" size={32} tooltip={false} />
+            <VStack as="span" hAlign="start" gap={0}>
+              <Text weight="semibold">{`Continue as ${name.split(" ")[0]}`}</Text>
+              <Text type="supporting" className={styles.value}>{email}</Text>
+            </VStack>
+          </HStack>
+        </Button>
+      ))}
+      {error && <Text type="supporting" role="status">{error}</Text>}
+    </VStack>
+  );
+}
+
 export function FeatureShowcase() {
   return (
     <VStack as="section" className={styles.art} aria-labelledby="auth-heading">
