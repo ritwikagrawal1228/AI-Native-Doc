@@ -8,6 +8,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { FileInput } from "@astryxdesign/core/FileInput";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
+import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -80,62 +81,66 @@ export function Dashboard() {
   }
 
   return (
-    <VStack as="main" className="mx-auto w-full max-w-5xl" padding={6} gap={8}>
-      <VStack gap={4}>
-        <Heading level={1}>Documents</Heading>
-        <HStack gap={3} wrap="wrap" vAlign="center">
-          <Button label="New document" variant="primary" isDisabled={disabled}
-            isLoading={busy === "create"} onClick={() => openNewDocument()} />
-          <FileInput label="Upload" isLabelHidden placeholder="Upload" value={null}
-            accept={IMPORT_EXTENSIONS.join(",")} maxSize={MAX_UPLOAD_BYTES}
-            isDisabled={disabled} isLoading={busy === "upload"}
-            aria-describedby="upload-formats"
-            onChange={(file) => { if (file instanceof File) void openNewDocument(file); }} />
-          <Text id="upload-formats" type="supporting" color="secondary">
-            {IMPORT_EXTENSIONS.join(", ")} · 2 MB maximum
-          </Text>
-        </HStack>
-        {actionError && <Banner status="error" title={actionError} />}
-      </VStack>
+    <Layout height="auto" contentWidth={960}>
+      <LayoutContent label="Documents" role="main" padding={6}>
+        <VStack gap={8}>
+          <VStack gap={4}>
+            <Heading level={1}>Documents</Heading>
+            <HStack gap={3} wrap="wrap" vAlign="center">
+              <Button label="New document" variant="primary" isDisabled={disabled}
+                isLoading={busy === "create"} onClick={() => openNewDocument()} />
+              <FileInput label="Upload" isLabelHidden placeholder="Upload" value={null}
+                accept={IMPORT_EXTENSIONS.join(",")} maxSize={MAX_UPLOAD_BYTES}
+                isDisabled={disabled} isLoading={busy === "upload"}
+                aria-describedby="upload-formats"
+                onChange={(file) => { if (file instanceof File) void openNewDocument(file); }} />
+              <Text id="upload-formats" type="supporting" color="secondary">
+                {IMPORT_EXTENSIONS.join(", ")} · 2 MB maximum
+              </Text>
+            </HStack>
+            {actionError && <Banner status="error" title={actionError} />}
+          </VStack>
 
-      {loadError ? (
-        <Banner status="error" title={loadError} endContent={
-          <Button label="Try again" onClick={() => {
-            setLoadError("");
-            setAttempt((previous) => previous + 1);
-          }} />
-        } />
-      ) : !documents ? (
-        <VStack role="status"><Text>Loading documents…</Text></VStack>
-      ) : (["owned", "shared"] as const).map((group) => (
-        <VStack as="section" key={group} gap={2}>
-          <Heading level={2}>{sections[group]}</Heading>
-          {documents[group].length === 0 ? (
-            <Text color="secondary">{group === "owned"
-              ? "You haven’t created any documents yet."
-              : "No documents have been shared with you yet."}</Text>
-          ) : (
-            <List hasDividers edge="flush" aria-label={sections[group]}>
-              {documents[group].map((doc) => (
-                <ListItem key={doc.id} label={doc.title} href={`/docs/${encodeURIComponent(doc.id)}`}
-                  description={<Text type="supporting" color="secondary" wordBreak="break-word">
-                    {group === "shared" && `Owned by ${doc.ownerName} · ${access[doc.role]} · `}
-                    Edited {new Date(doc.updatedAt).toLocaleString()}
-                  </Text>}
-                  endContent={group === "owned" && (
-                    <Button label="Delete" aria-label={`Delete ${doc.title}`} size="sm" variant="ghost"
-                      isDisabled={disabled} onClick={() => setToDelete(doc)} />
-                  )} />
-              ))}
-            </List>
-          )}
+          {loadError ? (
+            <Banner status="error" title={loadError} endContent={
+              <Button label="Try again" onClick={() => {
+                setLoadError("");
+                setAttempt((previous) => previous + 1);
+              }} />
+            } />
+          ) : !documents ? (
+            <VStack role="status"><Text>Loading documents…</Text></VStack>
+          ) : (["owned", "shared"] as const).map((group) => (
+            <VStack as="section" key={group} gap={2}>
+              <Heading level={2}>{sections[group]}</Heading>
+              {documents[group].length === 0 ? (
+                <Text color="secondary">{group === "owned"
+                  ? "You haven’t created any documents yet."
+                  : "No documents have been shared with you yet."}</Text>
+              ) : (
+                <List hasDividers edge="flush" aria-label={sections[group]}>
+                  {documents[group].map((doc) => (
+                    <ListItem key={doc.id} label={doc.title} href={`/docs/${encodeURIComponent(doc.id)}`}
+                      description={<Text type="supporting" color="secondary" wordBreak="break-word">
+                        {group === "shared" && `Owned by ${doc.ownerName} · ${access[doc.role]} · `}
+                        Edited {new Date(doc.updatedAt).toLocaleString()}
+                      </Text>}
+                      endContent={group === "owned" ? (
+                        <Button label="Delete" aria-label={`Delete ${doc.title}`} size="sm" variant="ghost"
+                          isDisabled={disabled} onClick={() => setToDelete(doc)} />
+                      ) : undefined} />
+                  ))}
+                </List>
+              )}
+            </VStack>
+          ))}
+
+          <AlertDialog isOpen={toDelete !== null} title="Delete document?"
+            description={`“${toDelete?.title ?? ""}” will be permanently deleted for everyone who has access.`}
+            actionLabel="Delete document" isActionLoading={busy === "delete"} onAction={deleteDocument}
+            onOpenChange={(open) => { if (!open && busy !== "delete") setToDelete(null); }} />
         </VStack>
-      ))}
-
-      <AlertDialog isOpen={toDelete !== null} title="Delete document?"
-        description={`“${toDelete?.title ?? ""}” will be permanently deleted for everyone who has access.`}
-        actionLabel="Delete document" isActionLoading={busy === "delete"} onAction={deleteDocument}
-        onOpenChange={(open) => { if (!open && busy !== "delete") setToDelete(null); }} />
-    </VStack>
+      </LayoutContent>
+    </Layout>
   );
 }
