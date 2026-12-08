@@ -41,8 +41,9 @@ export type UserFetcher = (id: string) => Promise<User | null>;
 
 export const verifySessionToken: TokenVerifier = async (token) => {
   try {
-    const { data } = await verifyToken(token, { secretKey: process.env.CLERK_SECRET_KEY });
-    return (data as { sub?: string } | undefined)?.sub ?? null;
+    // Returns the JWT payload and throws when the token is invalid.
+    const payload = (await verifyToken(token, { secretKey: process.env.CLERK_SECRET_KEY })) as { sub?: string };
+    return payload.sub ?? null;
   } catch {
     return null; // expired, malformed or signed by someone else: treated as signed out
   }

@@ -7,8 +7,10 @@ import { eq } from "drizzle-orm";
 
 // Clerk session tokens without network: "valid-<id>" verifies as user <id>, anything else is rejected.
 vi.mock("@clerk/backend", () => ({
-  verifyToken: async (token: string) =>
-    token.startsWith("valid-") ? { data: { sub: token.slice(6) } } : { errors: [new Error("invalid token")] },
+  verifyToken: async (token: string) => {
+    if (!token.startsWith("valid-")) throw new Error("invalid token");
+    return { sub: token.slice(6) };
+  },
   createClerkClient: () => {
     throw new Error("no Clerk API in tests");
   },
