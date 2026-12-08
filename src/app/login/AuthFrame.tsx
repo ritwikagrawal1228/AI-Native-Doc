@@ -1,31 +1,46 @@
-import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
-import { Heading } from "@astryxdesign/core/Heading";
+import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Suspense, type ReactNode } from "react";
+import { DemoAccounts, FeatureShowcase } from "@/components/auth/AuthFeatures";
+import styles from "@/components/auth/auth.module.css";
+
+export const authAppearance = {
+  variables: {
+    colorPrimary: "var(--color-accent)",
+    colorPrimaryForeground: "var(--color-on-accent)",
+    colorBackground: "var(--color-background-card)",
+    colorForeground: "var(--color-text-primary)",
+    colorInput: "var(--color-background-surface)",
+    colorInputForeground: "var(--color-text-primary)",
+    colorBorder: "var(--color-border-control)",
+    colorMuted: "var(--color-background-muted)",
+    colorMutedForeground: "var(--color-text-secondary)",
+    colorDanger: "var(--color-error)",
+    fontFamily: "var(--font-family-body)",
+  },
+  elements: {
+    rootBox: styles.clerkRoot,
+    cardBox: styles.clerkBox,
+    card: styles.clerkCard,
+    footer: styles.clerkFooter,
+  },
+};
 
 export function AuthFrame({ children }: { children: ReactNode }) {
   return (
-    <Center role="main" minHeight="100dvh" padding={6}>
-      <VStack gap={4} hAlign="center" className="w-full max-w-sm">
-        <Heading level={1}>Docs</Heading>
-        <Suspense fallback={<Text>Loading account form…</Text>}>
-          {children}
-        </Suspense>
-        <Card width="100%">
-          <VStack gap={2}>
-            <Heading level={2}>Demo accounts</Heading>
-            <Text as="p">Sign in with any of these email addresses.</Text>
-            <VStack gap={1}>
-              {["alice", "bob", "carol"].map((name) => (
-                <Text key={name} type="code">{name}+clerk_test@example.com</Text>
-              ))}
-            </VStack>
-            <Text as="p">Password <Text type="code">DocsDemo2026!</Text></Text>
-          </VStack>
-        </Card>
-      </VStack>
+    <Center role="main" minHeight="100dvh" className={styles.page}>
+      <section className={styles.frame} aria-label="Docs account">
+        <VStack className={styles.authSide}>
+          <Link href="/" color="primary" className={styles.wordmark}>Docs</Link>
+          <Suspense fallback={<Text role="status">Loading account form…</Text>}>
+            {children}
+          </Suspense>
+          <DemoAccounts />
+        </VStack>
+        <FeatureShowcase />
+      </section>
     </Center>
   );
 }
