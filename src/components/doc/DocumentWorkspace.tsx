@@ -1,0 +1,122 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import type { Editor } from "@tiptap/react";
+import { Button } from "@astryxdesign/core/Button";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { HStack, Layout, LayoutContent, LayoutPanel } from "@astryxdesign/core/Layout";
+import { Link } from "@astryxdesign/core/Link";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Token } from "@astryxdesign/core/Token";
+import { AppHeader } from "@/components/AppHeader";
+import { CollabEditor } from "@/components/editor/CollabEditor";
+import CommentsPanel from "@/components/panels/CommentsPanel";
+import HistoryPanel from "@/components/panels/HistoryPanel";
+import ShareDialog from "@/components/panels/ShareDialog";
+import { api } from "@/lib/client";
+import type { Doc, Role, User } from "@/lib/types";
+
+const roleLabels = { owner: "Owner", editor: "Can edit", commenter: "Can comment", viewer: "View only" };
+const statusLabels = { connecting: "Connecting", saving: "Saving", saved: "Saved", offline: "Offline" };
+
+interface Props {
+  docId: string;
+  initialTitle: string;
+  role: Role;
+  user: User;
+}
+
+export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
+  const [title, setTitle] = useState(initialTitle);
+  const [savedTitle, setSavedTitle] = useState(initialTitle);
+  const [renaming, setRenaming] = useState(false);
+  const [error, setError] = useState("");
+  const [editor, setEditor] = useState<Editor | null>(null);
+  const [status, setStatus] = useState<keyof typeof statusLabels>("connecting");
+  const [sharing, setSharing] = useState(false);
+  const [panel, setPanel] = useState<"Comments" | "History" | null>(null);
+  const isMobile = useMediaQuery("(max-width: 768px)");
+  const editable = role === "owner" || role === "editor";
+  const docPath = `/api/docs/${encodeURIComponent(docId)}`;
+
+  async function rename(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editable || renaming || title === savedTitle) return;
+    setRenaming(true);
+    setError("");
+    try {
+      const { doc } = await api<{ doc: Doc }>(docPath, { method: "PATCH", json: { title } });
+      setSavedTitle(doc.title);
+      setTitle(doc.title);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not rename the document.");
+    } finally {
+      setRenaming(false);
+    }
+  }
+
+  const sidePanel = panel && (
+    <LayoutPanel label={panel} role="complementary" width={isMobile ? "100%" : 320} hasDivider>
+      {panel === "Comments" ? (
+        <CommentsPanel docId={docId} role={role} user={user} editor={editor} />
+      ) : (
+        <HistoryPanel docId={docId} role={role} editor={editor} />
+      )}
+    </LayoutPanel>
+  );
+
+  return (
+    <>
+      <Layout
+        height="auto"
+        header={
+          <AppHeader user={user}>
+            <HStack gap={2} wrap="wrap" align="center">
+              <Link href="/">Dashboard</Link>
+              <form onSubmit={rename}>
+                <HStack gap={1} wrap="wrap" align="center">
+                  <TextInput
+                    label="Document title"
+                    isLabelHidden
+                    size="sm"
+                    value={title}
+                    onChange={(value) => { setTitle(value); setError(""); }}
+                    isDisabled={!editable}
+                    isReadOnly={renaming}
+                    status={error ? { type: "error", message: error } : undefined}
+                  />
+                  {editable && title !== savedTitle && (
+                    <Button label="Save title" type="submit" size="sm" isLoading={renaming} />
+                  )}
+                </HStack>
+              </form>
+              <Token label={roleLabels[role]} />
+              <output aria-label="Document save status"><Text type="supporting">{statusLabels[status]}</Text></output>
+              {role === "owner" && <Button label="Share" variant="primary" size="sm" onClick={() => setSharing(true)} />}
+              <Link href={`${docPath}/export?format=md`} download>Export Markdown</Link>
+              {(["Comments", "History"] as const).map((name) => (
+                <Button
+                  key={name}
+                  label={name}
+                  size="sm"
+                  aria-pressed={panel === name}
+                  variant={panel === name ? "secondary" : "ghost"}
+                  onClick={() => setPanel(panel === name ? null : name)}
+                />
+              ))}
+            </HStack>
+          </AppHeader>
+        }
+        content={
+          <LayoutContent role="main" padding={isMobile ? 3 : 8}>
+            <CollabEditor docId={docId} user={user} role={role} onReady={setEditor} onStatus={setStatus} />
+          </LayoutContent>
+        }
+        end={isMobile ? undefined : sidePanel}
+        footer={isMobile ? sidePanel : undefined}
+      />
+      {role === "owner" && <ShareDialog docId={docId} role={role} isOpen={sharing} onClose={() => setSharing(false)} />}
+    </>
+  );
+}
