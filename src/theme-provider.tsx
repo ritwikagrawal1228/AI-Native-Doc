@@ -4,7 +4,7 @@ import { LinkProvider } from "@astryxdesign/core/Link";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Theme } from "@astryxdesign/core/theme";
 import NextLink from "next/link";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { defaultThemeSlug, themes } from "./astryx-themes";
 import { themeMode, themeModes, themeStorageKey, type ThemeMode } from "./themes/docs/preference";
 
@@ -13,22 +13,37 @@ const ModeContext = createContext<{ mode: ThemeMode; change: (mode: ThemeMode) =
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>("light");
 
+  const switchFrame = useRef(0);
+
+  function applyMode(next: ThemeMode) {
+    const root = document.documentElement;
+    cancelAnimationFrame(switchFrame.current);
+    root.setAttribute("data-switching-theme", "");
+    root.dataset.docsMode = next;
+    setMode(next);
+    // Allow one paint with the new foregrounds and surfaces before restoring hover transitions.
+    switchFrame.current = requestAnimationFrame(() => {
+      switchFrame.current = requestAnimationFrame(() => root.removeAttribute("data-switching-theme"));
+    });
+  }
+
   useEffect(() => {
     setMode(themeMode(document.documentElement.dataset.docsMode));
     function sync(event: StorageEvent) {
       if (event.key === themeStorageKey || event.key === null) {
-        const next = themeMode(event.newValue);
-        document.documentElement.dataset.docsMode = next;
-        setMode(next);
+        applyMode(themeMode(event.newValue));
       }
     }
     window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      cancelAnimationFrame(switchFrame.current);
+      document.documentElement.removeAttribute("data-switching-theme");
+    };
   }, []);
 
   function change(next: ThemeMode) {
-    document.documentElement.dataset.docsMode = next;
-    setMode(next);
+    applyMode(next);
     try {
       localStorage.setItem(themeStorageKey, next);
     } catch {
