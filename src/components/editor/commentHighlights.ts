@@ -25,9 +25,28 @@ export function commentRanges(doc: Node, threads: Anchor[]) {
   });
 }
 
-function decorate(doc: Node, threads: Anchor[], active: string | null) {
-  return DecorationSet.create(doc, commentRanges(doc, threads).map(({ id, from, to }) => Decoration.inline(from, to,
-    { class: id === active ? `${styles.comment} ${styles.commentActive}` : styles.comment, "data-comment-thread": id })));
+const ICON = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+
+// The highlight itself is plain text to click and edit; the thread opens from the icon shown on hover.
+function icon(id: string, onSelect?: (id: string) => void) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = styles.commentIcon;
+  button.contentEditable = "false";
+  button.setAttribute("aria-label", "Open comment");
+  button.title = "Open comment";
+  button.innerHTML = ICON;
+  button.addEventListener("mousedown", (event) => event.preventDefault());
+  button.addEventListener("click", () => onSelect?.(id));
+  return button;
+}
+
+function decorate(doc: Node, threads: Anchor[], active: string | null, onSelect?: (id: string) => void) {
+  return DecorationSet.create(doc, commentRanges(doc, threads).flatMap(({ id, from, to }) => [
+    Decoration.inline(from, to,
+      { class: id === active ? `${styles.comment} ${styles.commentActive}` : styles.comment, "data-comment-thread": id }),
+    Decoration.widget(to, () => icon(id, onSelect), { side: -1, key: `comment-${id}`, ignoreSelection: true }),
+  ]));
 }
 
 export function setCommentThreads(editor: Editor, threads: Anchor[]) {
@@ -52,17 +71,11 @@ export const CommentHighlights = Extension.create<{ onSelect?: (id: string) => v
           const meta = tr.getMeta(key) as Partial<State> | undefined;
           if (!meta && !tr.docChanged) return old;
           const next = { ...old, ...meta };
-          return { ...next, decorations: decorate(state.doc, next.threads, next.active) };
+          return { ...next, decorations: decorate(state.doc, next.threads, next.active, onSelect) };
         },
       },
       props: {
         decorations: (state) => key.getState(state)?.decorations,
-        handleClick(view, pos) {
-          // By document position, not event target: a click can land on a text node or a nested mark.
-          const hit = commentRanges(view.state.doc, key.getState(view.state)?.threads ?? []).find((r) => pos >= r.from && pos <= r.to);
-          if (hit) onSelect?.(hit.id);
-          return false;
-        },
       },
     })];
   },
