@@ -11,6 +11,9 @@ import Underline from "@tiptap/extension-underline";
 import { Editor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { COLLAB_PATH, type Role, type User } from "@/lib/types";
+import { createPortal } from "react-dom";
+import { Button } from "@astryxdesign/core/Button";
+import { MessageSquare } from "lucide-react";
 import { EditorToolbar } from "./EditorToolbar";
 import styles from "./editor.module.css";
 
@@ -20,6 +23,8 @@ interface Props {
   docId: string;
   user: User;
   role: Role;
+  onComment?: () => void;
+  toolbarHost?: HTMLElement | null;
   onReady?: (editor: Editor) => void;
   onStatus?: (status: Status) => void;
 }
@@ -28,7 +33,7 @@ export function CollabEditor(props: Props) {
   return <EditorSession key={JSON.stringify([props.docId, props.user.id])} {...props} />;
 }
 
-function EditorSession({ docId, user, role, onReady, onStatus }: Props) {
+function EditorSession({ docId, user, role, onReady, onStatus, onComment, toolbarHost }: Props) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [peers, setPeers] = useState<{ clientId: number; name: string; color: string }[]>([]);
   const [serverReadOnly, setServerReadOnly] = useState(false);
@@ -104,11 +109,11 @@ function EditorSession({ docId, user, role, onReady, onStatus }: Props) {
   }, [editor, editable]);
 
   const showPeers = peers.length > 0 && status !== "offline";
-  return (
-    <Stack className={styles.canvas}>
-      {((editor && editable) || showPeers) && !denied && (
-        <Stack direction="horizontal" vAlign="center" gap={2} className={styles.ribbon}>
-          {editable && editor && <EditorToolbar editor={editor} />}
+  const ribbon = ((editor && (editable || (role === "commenter" && onComment))) || showPeers) && !denied && (
+    <Stack direction="horizontal" vAlign="center" gap={2} className={styles.ribbon}>
+          {editable && editor && <EditorToolbar editor={editor} onComment={onComment} />}
+          {!editable && role === "commenter" && onComment && editor &&
+            <Button label="Comment" aria-label="Comment" size="sm" icon={<MessageSquare size={16} />} variant="ghost" onClick={onComment} />}
           {showPeers && (
             <Stack direction="horizontal" wrap="wrap" gap={2} className={styles.presence} aria-label="Connected people" role="group">
               {peers.map(({ clientId, name, color }) => (
@@ -121,7 +126,10 @@ function EditorSession({ docId, user, role, onReady, onStatus }: Props) {
             </Stack>
           )}
         </Stack>
-      )}
+  );
+  return (
+    <Stack className={styles.canvas}>
+      {toolbarHost ? createPortal(ribbon, toolbarHost) : ribbon}
       {denied ? <Banner status="error" title="You no longer have access to this document." /> :
         !editable && <Banner status="info" title="Read-only document" />}
       {!denied && !editor && status === "offline" && <Banner status="warning" title="Offline. Waiting to reconnect." />}

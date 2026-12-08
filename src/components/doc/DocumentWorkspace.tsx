@@ -5,6 +5,8 @@ import type { Editor } from "@tiptap/react";
 import { Button } from "@astryxdesign/core/Button";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { HStack, Layout, LayoutContent, LayoutPanel } from "@astryxdesign/core/Layout";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { X } from "lucide-react";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -37,6 +39,9 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [status, setStatus] = useState<keyof typeof statusLabels>("connecting");
   const [sharing, setSharing] = useState(false);
+  const [toolbarHost, setToolbarHost] = useState<HTMLElement | null>(null);
+  const [previewHost, setPreviewHost] = useState<HTMLElement | null>(null);
+  const [focusComment, setFocusComment] = useState(0);
   const [panel, setPanel] = useState<"Comments" | "History" | null>(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
   const editable = role === "owner" || role === "editor";
@@ -59,11 +64,15 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
   }
 
   const sidePanel = panel && (
-    <LayoutPanel label={panel} role="complementary" width={isMobile ? "100%" : 320} hasDivider>
+    <LayoutPanel label={panel === "History" ? "Version history" : panel} role="complementary" width={isMobile ? "100%" : 360} padding={0} hasDivider>
+      <HStack gap={2} vAlign="center" hAlign="between" className={styles.panelHeading}>
+        <Text as="h2" weight="bold">{panel === "Comments" ? "Comments" : "Version history"}</Text>
+        <IconButton label="Close panel" icon={<X size={17} />} variant="ghost" size="sm" onClick={() => setPanel(null)} />
+      </HStack>
       {panel === "Comments" ? (
-        <CommentsPanel docId={docId} role={role} user={user} editor={editor} />
+        <CommentsPanel docId={docId} role={role} user={user} editor={editor} focusRequest={focusComment} />
       ) : (
-        <HistoryPanel docId={docId} role={role} editor={editor} />
+        <HistoryPanel docId={docId} role={role} editor={editor} previewHost={previewHost} />
       )}
     </LayoutPanel>
   );
@@ -73,7 +82,7 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
       <Layout
         height="fill"
         className={styles.workspace}
-        header={
+        header={<>
           <AppHeader user={user}>
             <HStack className={styles.headerRow} gap={2} wrap="wrap" align="center">
               <Link href="/">Dashboard</Link>
@@ -107,10 +116,15 @@ export function DocumentWorkspace({ docId, initialTitle, role, user }: Props) {
               </HStack>
             </HStack>
           </AppHeader>
-        }
+          <section ref={setToolbarHost} className={styles.toolbarHost} aria-label="Editor controls" />
+        </>}
         content={
           <LayoutContent role="main" padding={0}>
-            <CollabEditor docId={docId} user={user} role={role} onReady={setEditor} onStatus={setStatus} />
+            <section className={styles.liveEditor} aria-label="Current document">
+              <CollabEditor docId={docId} user={user} role={role} onReady={setEditor} onStatus={setStatus}
+                toolbarHost={toolbarHost} onComment={() => { setPanel("Comments"); setFocusComment((n) => n + 1); }} />
+            </section>
+            <section ref={setPreviewHost} className={styles.previewHost} aria-label="Version preview" />
           </LayoutContent>
         }
         end={isMobile ? undefined : sidePanel}

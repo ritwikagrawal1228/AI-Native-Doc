@@ -46,7 +46,7 @@ test("captures the editor selection when starting a comment and keeps viewers re
   editor.commands.setTextSelection({ from: 1, to: 8 });
   const props = { docId: "doc", user, editor };
   await act(() => root.render(createElement(CommentsPanel, { ...props, role: "commenter" })));
-  await act(() => button("Comment on selection").click());
+  expect(host.querySelector("textarea")).not.toBeNull();
   expect(host.textContent).toContain("“Current”");
   const input = host.querySelector("textarea")!;
   await act(() => {
@@ -54,11 +54,17 @@ test("captures the editor selection when starting a comment and keeps viewers re
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(input, "Revise this");
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  await act(() => button("Post comment").click());
+  await act(() => button("Comment on selection").click());
   expect(writes).toEqual([{ body: "Revise this", quote: "Current" }]);
+  await act(() => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(input, "For everyone");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(() => button("General comment").click());
+  expect(writes[1]).toEqual({ body: "For everyone", quote: null });
 
   await act(() => root.render(createElement(CommentsPanel, { ...props, role: "viewer" })));
-  expect(host.textContent).toContain("No comments yet.");
+  expect(host.textContent).toContain("No open comments");
   expect(host.querySelector("textarea, button")).toBeNull();
 });
 

@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { DOMParser as SchemaParser } from "@tiptap/pm/model";
 import type { Editor } from "@tiptap/react";
 import { Button } from "@astryxdesign/core/Button";
-import { Divider } from "@astryxdesign/core/Divider";
+import { Avatar } from "@astryxdesign/core/Avatar";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -14,8 +15,10 @@ import { sanitizeHtml } from "@/lib/sanitize";
 import type { Doc, Role, Version, VersionSummary } from "@/lib/types";
 import { diffVersions } from "@/lib/version-diff";
 import { errorMessage, usePanelData } from "./usePanelData";
+import { Timestamp } from "@astryxdesign/core/Timestamp";
+import styles from "./panel.module.css";
 
-type Props = { docId: string; role: Role; editor: Editor | null };
+type Props = { docId: string; role: Role; editor: Editor | null; previewHost?: HTMLElement | null };
 
 async function waitForStoredContent(docPath: string, editor: Editor) {
   const parser = SchemaParser.fromSchema(editor.schema);
@@ -31,7 +34,7 @@ async function waitForStoredContent(docPath: string, editor: Editor) {
   throw new Error("The document has not finished syncing. Check your connection and try again.");
 }
 
-export default function HistoryPanel({ docId, role, editor }: Props) {
+export default function HistoryPanel({ docId, role, editor, previewHost }: Props) {
   const docPath = `/api/docs/${encodeURIComponent(docId)}`;
   const path = `${docPath}/versions`;
   const versions = usePanelData<{ versions: VersionSummary[] }>(path);
@@ -51,7 +54,15 @@ export default function HistoryPanel({ docId, role, editor }: Props) {
   }, [version, editor]);
   const html = useSyncExternalStore(subscribe, () => version && editor ? editor.getHTML() : "", () => "");
   const diff = useMemo(() => version && editor ? diffVersions(version.content, html) : [], [version, editor, html]);
-  const changed = diff.some((part) => part.added || part.removed);
+  const totals = useMemo(() => {
+    let added = 0, removed = 0;
+    for (const part of diff) {
+      const words = part.value.match(/\S+/g)?.length ?? 0;
+      if (part.added) added += words;
+      if (part.removed) removed += words;
+    }
+    return { added, removed };
+  }, [diff]);
 
   async function save(restore?: Version) {
     if (!editor || !writable) return;
@@ -66,9 +77,9 @@ export default function HistoryPanel({ docId, role, editor }: Props) {
       }
       await waitForStoredContent(docPath, editor);
       const note = restore ? `Restored from ${new Date(restore.createdAt).toLocaleString()}` : message.trim();
-      const { version: saved } = await api<{ version: Version }>(path, { method: "POST", json: note ? { message: note } : {} });
+      await api<{ version: Version }>(path, { method: "POST", json: note ? { message: note } : {} });
       versions.refresh();
-      setId(saved.id);
+      setId(null);
       if (!restore) setMessage("");
       setFeedback(restore ? "Version restored." : "Version saved.");
     } catch (cause) {
@@ -78,42 +89,57 @@ export default function HistoryPanel({ docId, role, editor }: Props) {
     }
   }
 
-  return <VStack gap={4}>
-    {writable && <VStack gap={2}>
-      <TextInput label="Version message" isOptional value={message} onChange={setMessage} isDisabled={busy} />
-      <Button label="Save version" variant="primary" isDisabled={busy || !editor} onClick={() => save()} />
-    </VStack>}
+  const comparison = version && <VStack gap={3} className={styles.comparison}>
+    <HStack gap={3} wrap="wrap" vAlign="center" className={styles.comparisonBar}>
+      <VStack gap={1} className={styles.versionInfo}>
+        <Text weight="bold">Version <code>{version.hash.slice(0, 7)}</code>: {version.message || version.title}</Text>
+        <Text type="supporting">{version.authorName}, {new Date(version.createdAt).toLocaleString()}. Changes from this version to the current text.</Text>
+      </VStack>
+      {editor && <HStack gap={2} className={styles.legend}>
+        <Text className={styles.added}>{totals.added} {totals.added === 1 ? "word" : "words"} added</Text><Text className={styles.removed}>{totals.removed} removed</Text>
+      </HStack>}
+      <HStack gap={2} wrap="wrap">
+        <Button label="Back to current" isDisabled={busy} onClick={() => { setId(null); setConfirm(false); }} />
+        {writable && !confirm && <Button label="Restore this version" variant="primary" isDisabled={busy || !editor} onClick={() => setConfirm(true)} />}
+      </HStack>
+      {confirm && <VStack gap={2}>
+        <Text>Replace the current document content with this version for everyone?</Text>
+        <HStack gap={2}><Button label="Confirm restore" variant="primary" isDisabled={busy} onClick={() => save(version)} />
+          <Button label="Cancel" isDisabled={busy} onClick={() => setConfirm(false)} /></HStack>
+      </VStack>}
+    </HStack>
+    <article className={styles.diff} aria-label="Comparison">
+      {editor ? diff.map((part, i) => part.added ? <ins key={i}>{part.value}</ins> :
+        part.removed ? <del key={i}>{part.value}</del> : part.value) : <Text>Waiting for the editor…</Text>}
+    </article>
+  </VStack>;
+
+  return <VStack gap={3} className={styles.panel}>
+    {writable ? <form className={styles.composer} onSubmit={(event) => { event.preventDefault(); if (editor && !busy) void save(); }}>
+      <label htmlFor="version-message">Save a named version</label>
+      <HStack gap={2} className={styles.formRow}>
+        <TextInput id="version-message" label="Save a named version" isLabelHidden placeholder="What changed?" value={message} onChange={setMessage} isDisabled={busy} />
+        <Button label="Save version" type="submit" variant="primary" isDisabled={busy || !editor} />
+      </HStack>
+      <Text type="supporting">Edits are saved automatically. Save a named version to compare or restore it later.</Text>
+    </form> : <Text type="supporting">Only editors can save or restore versions. Click any version to compare it with the current text.</Text>}
     {(busy || feedback) && <Text role="status">{busy ? "Saving version…" : feedback}</Text>}
     {versions.error && <VStack gap={1}><Text>{versions.error}</Text><Button label="Retry loading history" onClick={versions.refresh} /></VStack>}
     {!versions.data && !versions.error && <Text>Loading history…</Text>}
     {versions.data?.versions.length === 0 && <Text color="secondary">No saved versions yet.</Text>}
-    {!!versions.data?.versions.length && <List header="Saved versions" hasDividers>
-      {versions.data.versions.map((item) => <ListItem key={item.id} label={item.message || item.title} isSelected={id === item.id}
-        description={<VStack gap={0.5}>
-          <Text type="supporting">{item.authorName} · {new Date(item.createdAt).toLocaleString()}</Text>
-          <Text type="code" color="secondary">{item.hash.slice(0, 8)}</Text>
-        </VStack>} isDisabled={busy} onClick={() => { setId(item.id); setConfirm(false); setFeedback(""); }} />)}
-    </List>}
+    {!!versions.data?.versions.length && <section className={styles.versions} aria-label="Saved versions">
+      <List edge="flush">{versions.data.versions.map((item, i) => <ListItem key={item.id} isSelected={id === item.id} isDisabled={busy}
+        onClick={() => { setId(item.id); setConfirm(false); setFeedback(""); }}
+        label={<VStack gap={1}>
+          <HStack gap={2} vAlign="center"><code>{item.hash.slice(0, 7)}</code>{i === 0 && <Text className={styles.latest}>Latest</Text>}</HStack>
+          <Text weight="semibold">{item.message || item.title}</Text>
+        </VStack>}
+        description={<HStack gap={2} vAlign="center" className={styles.byline}>
+          <Avatar name={item.authorName} size={20} /><Text type="supporting">{item.authorName}</Text><Timestamp hasTooltip={false} format="relative_short" value={item.createdAt} />
+        </HStack>} />)}</List>
+    </section>}
     {id && !version && !selected.error && <Text>Loading version…</Text>}
     {selected.error && <VStack gap={1}><Text>{selected.error}</Text><Button label="Retry loading version" onClick={selected.refresh} /></VStack>}
-    {version && <VStack gap={3}>
-      <Divider />
-      <Text as="h3" weight="semibold">{version.title}</Text>
-      <article aria-label="Saved version content" className="break-words" dangerouslySetInnerHTML={{ __html: version.content }} />
-      <Text as="h3" weight="semibold">Changes since this version</Text>
-      {!editor ? <Text color="secondary">Waiting for the editor…</Text> :
-        changed ? <VStack gap={1}>
-          <Text type="supporting" color="secondary">Underlined words were added. Crossed-out words were removed.</Text>
-          <Text className="whitespace-pre-wrap break-words">{diff.map((part, i) => part.added ?
-            <ins key={i}>{part.value}</ins> : part.removed ? <del key={i}>{part.value}</del> : part.value)}</Text>
-        </VStack> : <Text color="secondary">No word changes.</Text>}
-      {writable && (confirm ? <VStack gap={2}>
-        <Text>Replace the current document content with this version for everyone?</Text>
-        <HStack gap={2} wrap="wrap">
-          <Button label="Confirm restore" variant="primary" isDisabled={busy || !editor} onClick={() => save(version)} />
-          <Button label="Cancel" isDisabled={busy} onClick={() => setConfirm(false)} />
-        </HStack>
-      </VStack> : <Button label="Restore this version" isDisabled={busy || !editor} onClick={() => setConfirm(true)} />)}
-    </VStack>}
+    {comparison && (previewHost ? createPortal(comparison, previewHost) : comparison)}
   </VStack>;
 }
